@@ -22,7 +22,7 @@ bash build.sh
 
 ## 开发者
 
-张子淳 (Justin) 与 Muse 一起开发。
+张子淳 (Justin)
 
 ## 第三方致谢
 
