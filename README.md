@@ -22,7 +22,7 @@ bash build.sh
 
 ## 开发者
 
-张子淳 (Justin)
+Swag-rizz-3301
 
 ## 第三方致谢
 
