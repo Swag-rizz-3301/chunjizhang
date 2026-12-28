@@ -19,16 +19,20 @@
 
 ### 下载
 
-- **最新版 APK（v17.55）**：[jizhang-v1755.apk](https://github.com/Swag-rizz-3301/chunjizhang/releases/download/v17.55/jizhang-v1755.apk)
+- **最新版 APK（v17.104）**：[jizhang-v17104.apk](https://github.com/Swag-rizz-3301/chunjizhang/releases/download/v17.104/jizhang-v17104.apk)
 - 全部版本：[Releases](https://github.com/Swag-rizz-3301/chunjizhang/releases)
 
 覆盖安装可保留本地数据，不要卸载重装。
 
 ### 更新日志
 
-#### v17.55（2026-12-28）
+#### v17.104（2026-12-29）
 
-- 修复界面颜色主题胶囊长按进入编辑模式后拖拽卡住、拖完一个拖不了第二个：可连续拖拽排序，顺序照常保存
+- 全新蓝色液态玻璃 ¥ 图标，彩蛋窗口图标边缘平滑无锯齿
+- 查询「全部/支出/收入」与记账「支出/收入」放大胶囊：四边及弧距边框等距、弧度贴合边框、白色轮廓勾勒，与底部导航一致；各主题间距统一
+- 图标精修：通讯（手机+WiFi 信号）、日用放大、其他账户圆形框三点、本月预算红点、界面颜色简约调色盘、生活费日历 ¥；现金/银行卡/其他账户图标互不重复
+- 查询分类只保留一个「红包」（含转账红包记录）；支出选中文字、金额 0.00、账户名称输入在深色主题下为白色
+- 资产页删去提示句，累计收入/支出字号适配；备注提示去掉「（可选）」；流水显示具体时间
 
 ### 构建
 
@@ -71,16 +75,20 @@ A native Android bookkeeping app with a full iOS 26-style Liquid Glass UI. All d
 
 ### Download
 
-- **Latest APK (v17.55)**: [jizhang-v1755.apk](https://github.com/Swag-rizz-3301/chunjizhang/releases/download/v17.55/jizhang-v1755.apk)
+- **Latest APK (v17.104)**: [jizhang-v17104.apk](https://github.com/Swag-rizz-3301/chunjizhang/releases/download/v17.104/jizhang-v17104.apk)
 - All versions: [Releases](https://github.com/Swag-rizz-3301/chunjizhang/releases)
 
 Install over the existing app to keep local data — do not uninstall first.
 
 ### Changelog
 
-#### v17.55 (2026-12-28)
+#### v17.104 (2026-12-29)
 
-- Fixed theme capsules in the Interface Colors dialog getting stuck in long-press edit mode — after dragging one, a second could not be dragged. Consecutive drag-to-reorder now works and the order is still saved
+- New blue Liquid Glass ¥ app icon; easter-egg icon with smooth, jagged-free edges
+- Enlarged capsules in Search (All/Expense/Income) and Record (Expense/Income): equal spacing on all sides and along the arc, arc concentric with the track border, white outline — matching the bottom navigation in every theme
+- Icon refinements: Communication (phone + Wi-Fi signal), larger Daily, Other Account as three dots in a circle, Budget red dot, minimalist palette for Interface Colors, Living Expenses calendar ¥; Cash/Bank Card/Other Account icons are all distinct
+- Search categories show a single Red Packet entry (including transfer red packets); selected Expense label, 0.00 amount, and account-name input are white in dark themes
+- Assets page hint line removed with cumulative income/expense resized to fit; note placeholder no longer says "(optional)"; bill rows show the specific time
 
 ### Building
 

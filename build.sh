@@ -9,7 +9,7 @@ JAR=$SDK/platforms/android-34/android.jar
 cd "$(dirname "$0")"
 rm -rf build && mkdir -p build/classes build/dex
 $BT/aapt2 compile --dir res -o build/res.zip
-$BT/aapt2 link -o build/base.apk -I $JAR --manifest AndroidManifest.xml --java build/gen build/res.zip --min-sdk-version 26 --target-sdk-version 34 --version-code 298 --version-name 17.55
+$BT/aapt2 link -o build/base.apk -I $JAR --manifest AndroidManifest.xml --java build/gen build/res.zip --min-sdk-version 26 --target-sdk-version 34 --version-code 360 --version-name 17.104
 javac -encoding UTF-8 -source 8 -target 8 -bootclasspath $JAR -cp $JAR -d build/classes $(find src build/gen -name "*.java") 2>/dev/null || javac -encoding UTF-8 -source 8 -target 8 -cp $JAR -d build/classes $(find src build/gen -name "*.java")
 $BT/d8 --lib $JAR --min-api 26 --output build/dex $(find build/classes -name "*.class")
 cp build/dex/classes.dex build/classes.dex
