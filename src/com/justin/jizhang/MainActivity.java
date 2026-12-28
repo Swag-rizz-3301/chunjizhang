@@ -27,7 +27,9 @@ import android.net.Uri;
 
 public class MainActivity extends Activity {
     // Apple-style palette
-    static final int BG=0xFFF5F5F7, CARD=0xFFFFFFFF, INK=0xFF1D1D1F, SUB=0xFF5F5F66, LINE=0xFFE8E8ED;
+    static final int BG=0xFFF5F5F7, CARD=0xFFFFFFFF, LINE=0xFFE8E8ED;
+    // v16.99 夜晚主题: INK/SUB swap to light-on-dark in applyThemePalette
+    static int INK=0xFF1D1D1F, SUB=0xFF5F5F66;
     static final int BLUE=0xFF0A74E0, GREEN=0xFF1CA65A, RED=0xFFE53A2E, ORANGE=0xFFFF9F0A, DARK=0xFF1D1D1F;
     // v13.9 界面颜色 (owner 2026-12-26): first launch asks 男生/女生;
     // 男生 = current blue UI, 女生 = pink UI (pink backdrop/cards/
@@ -61,9 +63,27 @@ public class MainActivity extends Activity {
     // first colour is the light one the roles swap, swatch order
     // does not. 酡颜色 UI主色 is a deepened shade for text contrast;
     // its button still shows the exact card hex.
-    static final String[] THEME_NAMES={"皇家蓝 × 碧落", "克莱因蓝 × 艾绿", "幽绿 × 春辰", "酡颜色 × 牙色", "爱马仕橙 × 深蓝色", "靛蓝 × 赤香", "铜绿 × 蒸栗色", "马尔斯绿 × 玫瑰粉", "黛蓝 × 藕荷", "树莓粉 × 哑光炭黑", "青柠绿 × 炭黑灰", "冰薄荷绿 × 樱桃红", "樱花粉 × 墨绿色", "湖水蓝 × 珊瑚红", "松石蓝 × 艳玫红", "秋枫红 × 墨绿", "墨黑色 × 香芋紫", "极夜黑 × 瀑布蓝"};
+    static final String[] THEME_NAMES={"皇家蓝 × 碧落", "克莱因蓝 × 艾绿", "幽绿 × 春辰", "酡颜色 × 牙色", "爱马仕橙 × 深蓝色", "靛蓝 × 赤香", "铜绿 × 蒸栗色", "马尔斯绿 × 玫瑰粉", "黛蓝 × 藕荷", "树莓粉 × 哑光炭黑", "青柠绿 × 炭黑灰", "冰薄荷绿 × 樱桃红", "樱花粉 × 墨绿色", "湖水蓝 × 珊瑚红", "松石蓝 × 艳玫红", "秋枫红 × 墨绿", "墨黑色 × 香芋紫", "极夜黑 × 瀑布蓝", "纯净白 × 浅灰", "夜晚 × 深蓝", "加州落日 × 太平洋", "像素游戏 × 街机霓虹", "卡通贴纸 × 奶油泡泡"};
     static final String[] THEME_ICONS={"🎨 ","🎨 ","🎨 ","🎨 ","🎨 ","🎨 ",
-        "🎨 ","🎨 ","🎨 ","🎨 ","🎨 ","🎨 ","🎨 ","🎨 ","🎨 ","🎨 ","🎨 ","🎨 "};
+        "🎨 ","🎨 ","🎨 ","🎨 ","🎨 ","🎨 ","🎨 ","🎨 ","🎨 ","🎨 ","🎨 ","🎨 ","🎨 ","🌙 ","🌴 ","👾 ","🎈 "};
+    // v16.97 纯净白主题 (owner reference: 白底/浅灰卡片/黑字/少量彩色点缀)
+    static boolean whiteTheme(){return currentTheme==18;}
+    static boolean darkTheme(){return currentTheme==19||currentTheme==21;}
+    // v17.27 加州风格主题 (was iOS 26 系统): 落日橙/太平洋青/沙滩暖白/棕榈绿, 液态玻璃
+    static boolean iosTheme(){return currentTheme==20;}
+    // v17.29 owner-approved previews: pixel arcade + cartoon sticker.
+    static boolean pixelTheme(){return currentTheme==21;}
+    static boolean cartoonTheme(){return currentTheme==22;}
+    // v17.34 (owner: 胶囊字体居中, 上下间隔一致): pixel/cartoon glass
+    // reserves right/bottom room inside its bounds for the offset
+    // shadow, so the VISIBLE capsule is smaller than the view.
+    // Centring text in the view left it right/down of the visible
+    // capsule (top gap > bottom gap). Capsule padding adds the
+    // reserve back on right/bottom so text centres in the visible
+    // rect with equal top/bottom gaps.
+    static float capReserveR(){return 0f;} // v17.39 no offset shadow reserve
+    static float capReserveB(){return 0f;} // v17.39 no offset shadow reserve
+    static boolean lightSummary(){return whiteTheme();} // v17.25 iOS summary = system-blue glass, white text
     static final int[][] THEME_SWATCH={
         {0xFF28517F,0xFFC7E1FA},
         {0xFF012696,0xFFA4E2C6},
@@ -82,7 +102,12 @@ public class MainActivity extends Activity {
         {0xFF00CED1,0xFFFF1493},
         {0xFFE34234,0xFF0F5132},
         {0xFF0A0C0F,0xFFC88FFE},
-        {0xFF000000,0xFF50C4D3}};
+        {0xFF000000,0xFF50C4D3},
+        {0xFFF4F4F1,0xFFE3E3DE},
+        {0xFF10141F,0xFF3A5A8C},
+        {0xFFFF8A5B,0xFF12A5B4},
+        {0xFF101A3A,0xFF39FF88},
+        {0xFFFF4B4B,0xFFFFD93D}}; // v17.29 像素街机 / 卡通贴纸
     // 主色, 撞色, 支出, 收入, 删除, 浅色胶囊（取消/未选中/输入/导出导入）
     static final int[][] THEME_COLORS={
         {0xFF28517F,0xFFC7E1FA,0xFFE53A2E,0xFF1CA65A,0xFFD92D20,0xFFF4F9FE},
@@ -102,7 +127,12 @@ public class MainActivity extends Activity {
         {0xFFFF1493,0xFF00CED1,0xFFE53A2E,0xFF1CA65A,0xFFD92D20,0xFFCCF5F6},
         {0xFFE34234,0xFF0F5132,0xFFE53A2E,0xFF1CA65A,0xFFD92D20,0xFFF9D9D6},
         {0xFF0A0C0F,0xFFC88FFE,0xFFE53A2E,0xFF1CA65A,0xFFD92D20,0xFFF4E9FF},
-        {0xFF000000,0xFF50C4D3,0xFFE53A2E,0xFF1CA65A,0xFFD92D20,0xFFDCF3F6}};
+        {0xFF000000,0xFF50C4D3,0xFFE53A2E,0xFF1CA65A,0xFFD92D20,0xFFDCF3F6},
+        {0xFF3A3A3C,0xFF6A8CAF,0xFFD95D54,0xFF3D9A6C,0xFFC94F45,0xFFECECE8},
+        {0xFF8FB4E8,0xFF5B8DEF,0xFFFF7A6B,0xFF4CC38A,0xFFC40000,0xFF232936},
+        {0xFF0E7C86,0xFFFF7A45,0xFFFF5A4E,0xFF1FA36B,0xFFE5484D,0xFFFFEEDD},
+        {0xFF39FF88,0xFFFFD93D,0xFFFF4D6D,0xFF39FF88,0xFFFF3355,0xFF18233F},
+        {0xFF2D9CDB,0xFFFF4B4B,0xFFFF4B4B,0xFF22B573,0xFFE63946,0xFFFFF3D6}}; // v17.29 像素 / 卡通
     static int clashAccent=0;
     static int clash(){return clashAccent!=0?clashAccent:accent();}
     static int currentTheme=-1;
@@ -203,11 +233,11 @@ public class MainActivity extends Activity {
     // Label colour that stays readable on the group's capsule: dark
     // text on light/pale capsules, white on saturated ones.
     static int capTextColor(int g){
-        if(capLightDefault(g))return INK;
-        return capLuminance(capColor(g))>0.62f?INK:Color.WHITE;}
+        if(capLightDefault(g))return darkTheme()?Color.WHITE:INK;
+        return capLuminance(capColor(g))>0.62f?0xFF1D1D1F:Color.WHITE;}
     static int capTextColorFor(int g,int fallback){
         int eff=capColorStored[g]!=0?capColorStored[g]:fallback;
-        return capLuminance(eff)>0.62f?INK:Color.WHITE;}
+        return capLuminance(eff)>0.62f?0xFF1D1D1F:Color.WHITE;}
     static int capUnselText(){
         return capColorStored[CAP_UNSEL]!=0?capTextColor(CAP_UNSEL):SUB;}
     static float capsuleOpacityFor(int g){
@@ -251,7 +281,7 @@ public class MainActivity extends Activity {
         hsv[0]=(hsv[0]+shift+360f)%360f;hsv[1]=sat;hsv[2]=val;
         return Color.HSVToColor(hsv);}
     static final String[] CATS={"餐饮","交通","购物","娱乐","学习","医疗","通讯","日用","社交","办公","快递","其他"};
-    static final String[] ICONS={"🍜","🚌","🛍️","🎮","📚","💊","📱","🧴","👥","💼","📦","🧾"};
+    static final String[] ICONS={"__line_food__","__line_bus__","__line_bag__","__line_game__","__line_book__","__line_pill__","__line_phone__","__line_bottle__","__line_people__","__line_brief__","__line_box__","__line_list__"};
     static final int[] COLORS={0xFFFF9F0A,BLUE,RED,0xFFBF5AF2,GREEN,0xFFE84A5F,0xFF2E8FE8,0xFFAC8E68,0xFFFFD60A,0xFF5E5CE6,0xFF98989D,0xFFAEAEB2};
     // Income categories (owner added 红包 + 其他 2026-12-25; 其他 is
     // remark-driven - he writes what it was in the note). 微信/支付宝 are NOT
@@ -281,14 +311,17 @@ public class MainActivity extends Activity {
         if(type==1&&"转账红包".equals(cat))return "红包";
         return cat;
     }
-    static final String[] IN_ICONS={"🏡","💵","🧑‍💻","📈","🧧","💰"};
+    static final String[] IN_ICONS={"__line_wallet__","__line_salary__","__line_clock__","__line_chart__","__line_red__","__line_star__"};
     static final int[] IN_COLORS={GREEN,BLUE,0xFF2E8FE8,0xFFFF9F0A,RED,0xFF98989D};
     static final String[] ACCOUNTS={"现金","微信","支付宝","银行卡","校园卡","其他账户"};
-    static final String[] ACCOUNT_ICONS={"💵","__wechat__","__alipay__","💳","🎓","👛"};
+    static final String[] ACCOUNT_ICONS={"__line_cash__","__wechat__","__alipay__","__line_card__","__line_school__","__line_wallet__"};
 
     SQLiteDatabase db; Calendar month=Calendar.getInstance();
     FrameLayout content; LinearLayout[] pages=new LinearLayout[4]; ScrollView[] scrollers=new ScrollView[4];
-    TextView[] tabTvs=new TextView[4]; AuroraView auroraView; FrameLayout tabBar; int tab=0; Button fab; View tabPill; boolean pillPlaced=false; ValueAnimator tabPillAnim;
+    TextView[] tabTvs=new TextView[4]; View[] tabCells=new View[4]; LineIconView[] tabIcons=new LineIconView[4]; AuroraView auroraView; FrameLayout tabBar; FrameLayout tabMainBar; FrameLayout tabSearchBar; int tab=0; Button fab; View tabPill; boolean pillPlaced=false; ValueAnimator tabPillAnim;
+    boolean tabDragging=false; int tabHover=-1; float tabDownBarX=0,tabLastBarX=0,tabPrevBarX=0; long tabDownAt=0; Runnable tabLongRun;
+    // v17.10 elastic capsule physics: spring-follow center + velocity
+    float tabPhysX=0,tabPhysV=0,tabTargetCenter=0,tabFingerVel=0; long tabLastMoveAt=0,tabPhysLastAt=0; boolean tabPhysOn=false; Runnable tabPhysRun;
     // query state
     String qText="", qCat="全部", qAccount="全部账户", qStart=null, qEnd=null, qRange="全部时间"; int qType=-1;
     LinearLayout qResultBox, qChipBox, qAccBox, qTypeBox; TextView qSummary;
@@ -431,6 +464,7 @@ public class MainActivity extends Activity {
     // wobble along in account edit mode. Registered fresh by
     // buildAssets(); only account rows are draggable.
     final ArrayList<View> assetJiggleViews=new ArrayList<>();
+    final ArrayList<View> accountBadges=new ArrayList<>(); // v16.99 account delete ×
     // v16.89 scope expansion (owner: 将这个抖动效果运到所有的
     // 胶囊，当我长按某个可以长按的胶囊进入编辑模式或者删除
     // 模式时): 界面颜色 dialog capsules outside the reorderable
@@ -598,6 +632,7 @@ public class MainActivity extends Activity {
         if(themeEditMode&&themeEditList==list){startThemeJiggle();return;}
         if(themeEditMode)exitThemeEdit();
         themeEditMode=true;themeEditList=list;
+        if(dragIsAccount)for(View b:accountBadges)b.setVisibility(View.VISIBLE);
         // Rasterise each wobbling capsule once (same as delete-mode
         // jiggle): per-frame rotation is then a GPU transform
         // instead of repainting liquid-glass shaders 60x/s.
@@ -610,6 +645,7 @@ public class MainActivity extends Activity {
     void exitThemeEdit(){
         if(!themeEditMode)return;
         themeEditMode=false;
+        for(View b:accountBadges)b.setVisibility(View.GONE);
         if(themeDragging){
             if(themeEditList!=null&&themeEditList.isAttachedToWindow())
                 endThemeDrag(true);
@@ -797,7 +833,7 @@ public class MainActivity extends Activity {
     int dp(float v){return (int)(v*getResources().getDisplayMetrics().density+0.5f);}
     GradientDrawable round(int color,float r){GradientDrawable g=new GradientDrawable();g.setColor(color);g.setCornerRadius(dp(r*1.5f+8));return g;}
     GradientDrawable strokeRound(int color,float r,int stroke){GradientDrawable g=round(color,r);g.setStroke(dp(1),stroke);return g;}
-    TextView tv(String s,float size,int color,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);if(bold)t.setTypeface(Typeface.create("sans-serif-medium",Typeface.BOLD));return t;}
+    TextView tv(String s,float size,int color,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);if(bold)t.setTypeface(Typeface.create("sans-serif-medium",Typeface.BOLD));else if(iosTheme()){t.setTypeface(Typeface.create("sans-serif",Typeface.NORMAL));t.setLetterSpacing(-0.01f);}return t;}
     String money(double v){return "¥"+new DecimalFormat("#,##0.00").format(v);}
     // v16.15: deterministic amount fitting for the summary card.
     // Autosize did not shrink on the owner's phone (47sp amounts
@@ -1142,6 +1178,10 @@ public class MainActivity extends Activity {
         // Drawn only with ovals and gradients (no
         // clipPath/BlurMaskFilter facets).
         boolean fabSolid=false;
+        boolean flatShadow=false; // v17.32 pixel tab bar: no offset slab
+        GlassDrawable asFlatShadow(){flatShadow=true;return this;}
+        boolean fineCalBorder=false; // v17.44 California easter: single refined gradient hairline
+        GlassDrawable asFineCalBorder(){fineCalBorder=true;return this;}
         GlassDrawable asFabSolid(){fabSolid=true;capsule=true;capGroup=CAP_FAB;return this;}
         // Shader cache: draw() used to allocate 5-6 new gradients per
         // card per frame. Keyed by size + computed colours + quantised
@@ -1167,6 +1207,18 @@ public class MainActivity extends Activity {
             float rad=Math.min(radius,Math.min(b.width(),b.height())/2f);
             if(fabSolid){drawFabSolid(c,b);return;}
             boolean circle=Math.abs(b.width()-b.height())<=2&&rad>=Math.min(b.width(),b.height())/2f-1.5f;
+            // v17.29: pixel surfaces are stepped square tiles (even
+            // category circles); cartoon surfaces keep bubble arcs.
+            // Both reserve a few dp at right/bottom for a hard offset
+            // shadow inside the bounds, so ancestors never clip it.
+            RectF shadowRf=null;
+            if(pixelTheme()||cartoonTheme()){
+                if(pixelTheme()){rad=Math.min(rad,dp(circle?7:4));circle=false;}
+                // v17.39 (owner: 所有胶囊卡片阴影不要重叠, 边框不要
+                // 重叠): no offset shadow slab at all - it read as a
+                // second capsule/card behind the first. Visible rect
+                // is the full bounds; single outline below.
+            }
             int[] safeFill=(fill!=null&&fill.length>=2)?fill:new int[]{0xB8FFFFFF,0x8CEAF4FF};
             // IMPORTANT: never Path/clipPath/BlurMaskFilter here. On hardware-
             // accelerated canvas those tessellate a circle into straight
@@ -1195,6 +1247,10 @@ public class MainActivity extends Activity {
             int botC=blendCol(0xFFEAF3D8,0xFFFDEBD2,phaseX);
             int sample=phaseY<0.5f?blendCol(topC,0xFFFBE0EC,phaseY*2f)
                                    :blendCol(0xFFFBE0EC,botC,(phaseY-0.5f)*2f);
+            if(darkTheme())sample=0xFF161C29; // v16.99 night backdrop
+            if(iosTheme())sample=0xFFFFDCEC; // v17.27 加州梦幻粉紫 tint sampled by glass
+            if(pixelTheme())sample=0xFF101A3A;
+            if(cartoonTheme())sample=0xFFFFF3D6;
             int base=safeFill[Math.min(1,safeFill.length-1)];
             float lum=(((base>>16)&255)*0.3f+((base>>8)&255)*0.59f+(base&255)*0.11f)/255f;
             // v13.2: saturated tint glass (blue 保存/胶囊/新增账户/+,
@@ -1243,7 +1299,25 @@ public class MainActivity extends Activity {
                 // Flat fill = no gradient shader at all, so
                 // scroll cost drops, never rises.
                 int themeMid=blendCol(accent(),clash(),0.5f);
-                if(darkGlass||saturated){
+                if(cartoonTheme()){
+                    // v17.30 (owner screenshot): account capsules
+                    // turned grey-brown - cream FFE9B8 tripped the
+                    // saturated test and fell into the dark-summary
+                    // path, mixing blue accent + red clash into mud.
+                    // Cartoon light surfaces are clean cream; the
+                    // saturated summary keeps its own blue stops.
+                    int ga2=rowGrad?0xF2:Math.max(body>>>24,0xF2);
+                    if(lum>0.6f){
+                        bodyHi=alphaC(0xFFFFFFFF,ga2);
+                        body=alphaC(0xFFFFF8E7,ga2);
+                        bodyLo=alphaC(0xFFFFEAF2,ga2);
+                    }else{
+                        bodyHi=alphaC(safeFill[0],ga2);
+                        body=alphaC(safeFill[1],ga2);
+                        bodyLo=alphaC(safeFill[2],ga2);
+                    }
+                    gradCard=true;
+                }else if(darkGlass||saturated){
                     // v16.42: dark summary keeps deep base, with
                     // faint diffuse 主色/撞色 micro-glow blobs.
                     int uni=alphaC(blendCol(body,
@@ -1272,10 +1346,21 @@ public class MainActivity extends Activity {
                     float sMin=rowGrad?0.22f:0.20f;
                     float sMax=rowGrad?0.38f:0.35f;
                     float vMin=rowGrad?0.92f:0.93f;
+                    if(pixelTheme()){
+                        int pa=Math.max(ga,0xD9);
+                        bodyHi=alphaC(0xFF1B2A52,pa);
+                        body=alphaC(0xFF16213F,pa);
+                        bodyLo=alphaC(0xFF101A3A,pa); // v17.32 was teal-green, dialog read all-green
+                    }else if(iosTheme()){ // v17.27 加州 warm sand translucent glass
+                        bodyHi=alphaC(0xFFFFF5FA,ga);
+                        body=alphaC(0xFFFFEAD9,ga);
+                        bodyLo=alphaC(0xFFD6F2EE,ga);
+                    }else{
                     bodyHi=alphaC(gradStopC(accent(),wm,sMin,sMax,vMin),ga);
                     body=alphaC(mixC(themeMid,0xFFFFFFFF,
                         rowGrad?0.87f:0.88f),ga);
                     bodyLo=alphaC(gradStopC(clash(),wm,sMin,sMax,vMin),ga);
+                    }
                     gradCard=true;
                 }
                 scatter=true;
@@ -1355,12 +1440,45 @@ public class MainActivity extends Activity {
             // circles, dark summary) draws through the Kyant AGSL
             // liquid-glass shader on API 33+; the gradient stack
             // below is the pre-33 / shader-failure fallback.
+            if(shadowRf!=null&&edgeFade>0.01f){
+                fp.setShader(null);fp.setStyle(Paint.Style.FILL);
+                fp.setColor(pixelTheme()?0xFF050816:0xFF20242B);
+                if(cartoonTheme()){
+                    // v17.30: two faint offset layers instead of one
+                    // solid slab - soft sticker lift, no double outline
+                    fp.setAlpha((int)(edgeFade*26));
+                    if(circle)c.drawOval(shadowRf,fp);
+                    else c.drawRoundRect(shadowRf,rad,rad,fp);
+                    RectF sh2=new RectF(shadowRf.left+dp(0.5f),shadowRf.top+dp(0.5f),
+                        shadowRf.right-dp(0.5f),shadowRf.bottom-dp(0.5f));
+                    fp.setAlpha((int)(edgeFade*34));
+                    if(circle)c.drawOval(sh2,fp);
+                    else c.drawRoundRect(sh2,rad,rad,fp);
+                }else{
+                    // v17.32 (owner: 新增账户重叠感): that capsule's
+                    // hard slab was a near-solid second capsule.
+                    // Faint + inset so it reads as lift, not overlap.
+                    boolean softSlab=pixelTheme()&&capGroup==CAP_ADDACC;
+                    fp.setAlpha((int)(edgeFade*(softSlab?64:210)));
+                    RectF sr2=softSlab?new RectF(shadowRf.left+dp(1),shadowRf.top+dp(1.5f),
+                        shadowRf.right-dp(1.5f),shadowRf.bottom-dp(2f)):shadowRf;
+                    if(circle)c.drawOval(sr2,fp);
+                    else c.drawRoundRect(sr2,rad,rad,fp);
+                }
+                fp.setAlpha(255);
+            }
             boolean liquid=false;
             if(android.os.Build.VERSION.SDK_INT>=33){
                 float tintA=opaque?1f:((body>>>24)/255f);
                 try{liquid=LiquidGlass.drawSurface(c,fp,rf,rad,
                     bodyHi,body,bodyLo,tintA,gradCard,darkGlass,edgeFade,
-                    tintC(0.93f),tintC(0.84f),accent(),clash(),dp(1),
+                    iosTheme()?0xFFFFE3CC:(cartoonTheme()?0xFFFFF6E0:(pixelTheme()?0xFF16213F:tintC(0.93f))),
+                    iosTheme()?0xFFD9F0EE:(cartoonTheme()?0xFFFFEAF2:(pixelTheme()?0xFF101A3A:tintC(0.84f))),
+                    // v17.32: pixel glow was neon-green accent + yellow
+                    // clash at full strength = whole dialog olive-green.
+                    // Muted arcade blue/violet glow instead.
+                    iosTheme()?0xFFFF7A45:(cartoonTheme()?0xFFFFF3D6:(pixelTheme()?0xFF2456A6:accent())),
+                    iosTheme()?0xFF12A5B4:(cartoonTheme()?0xFFFFE3EC:(pixelTheme()?0xFF5B3FA8:clash())),dp(1),
                     1f);}
                 catch(Throwable t){liquid=false;}
                 fp.setColor(0xFFFFFFFF);fp.setShader(null);
@@ -1418,7 +1536,8 @@ public class MainActivity extends Activity {
                 // uniform theme-tinted white edge highlight,
                 // no brighter-left/dimmer-right ramp.
                 sp.setShader(null);
-                sp.setColor(alphaC(mixC(blendCol(accent(),clash(),0.5f),
+                sp.setColor(iosTheme()?0x4D8A5A3B // v17.27 加州 warm separator
+                    :alphaC(mixC(blendCol(accent(),clash(),0.5f),
                     0xFFFFFFFF,0.42f),darkGlass?0x66:0x99));
             }else{
                 int[] rimCols=circle
@@ -1433,12 +1552,68 @@ public class MainActivity extends Activity {
             RectF sf=sfTmp; sf.set(rf.left+sp.getStrokeWidth()/2,rf.top+sp.getStrokeWidth()/2,
                                rf.right-sp.getStrokeWidth()/2,rf.bottom-sp.getStrokeWidth()/2);
             sp.setAlpha((int)(edgeFade*(liquid?150f:255f)));
-            if(circle)c.drawOval(sf,sp);else c.drawRoundRect(sf,rad,rad,sp);
+            // v17.39: pixel/cartoon get ONE border (the outline
+            // below); drawing the white rim too = double border.
+            if(fineCalBorder){
+                // v17.44 (owner: 加州彩蛋弹窗边框不够细致): ONE continuous
+                // concentric hairline replacing the shader+stroke double
+                // arc (same radius on the inset rect was not concentric,
+                // bottom edge read as two lines). Sunset peach at top
+                // melting to Pacific teal at bottom, radius shrinks by
+                // the inset so the arc parallels the body edge exactly.
+                sp.setShader(new LinearGradient(0,rf.top,0,rf.bottom,
+                    new int[]{0xCCFFD9C2,0x99FF9E7A,0x8012A5B4,0xB30E7C86},
+                    new float[]{0f,0.38f,0.72f,1f},Shader.TileMode.CLAMP));
+                sp.setStrokeWidth(Math.max(1f,dp(1)*0.85f));
+                float fi=sp.getStrokeWidth()/2f;
+                RectF ff=new RectF(rf.left+fi,rf.top+fi,rf.right-fi,rf.bottom-fi);
+                float frad=Math.max(0f,rad-fi);
+                sp.setAlpha((int)(edgeFade*255f));
+                c.drawRoundRect(ff,frad,frad,sp);
+                // faint inner refraction hairline, concentric, 1.5dp in
+                sp.setShader(null);sp.setColor(0x40FFFFFF);
+                sp.setStrokeWidth(Math.max(0.7f,dp(1)*0.5f));
+                float ii=dp(1.5f);
+                RectF inf=new RectF(rf.left+ii,rf.top+ii,rf.right-ii,rf.bottom-ii);
+                c.drawRoundRect(inf,Math.max(0f,rad-ii),Math.max(0f,rad-ii),sp);
+                sp.setAlpha(255);
+            }else if(!pixelTheme()&&!cartoonTheme()){
+                if(circle)c.drawOval(sf,sp);else c.drawRoundRect(sf,rad,rad,sp);}
             sp.setAlpha(255);
+            if(pixelTheme()||cartoonTheme()){
+                sp.setShader(null);sp.setStyle(Paint.Style.STROKE);
+                sp.setStrokeWidth(dp(pixelTheme()?1.6f:1.6f)); // v17.32 thinner, less neon
+                sp.setColor(pixelTheme()?((saturated&&capGroup!=CAP_ADDACC)?0xFF07101F:0xFF2F9E7E):0xFF20242B); // v17.41 新增账户边框同其他胶囊青绿描边
+                sp.setAlpha((int)(edgeFade*255f));
+                float inset=sp.getStrokeWidth()/2f;
+                RectF of=new RectF(rf.left+inset,rf.top+inset,rf.right-inset,rf.bottom-inset);
+                if(circle)c.drawOval(of,sp);else c.drawRoundRect(of,rad,rad,sp);
+                sp.setAlpha(255);
+            }
         }
         void drawFabSolid(Canvas c,Rect b){
             float opF=capsuleOpacityFor(CAP_FAB);
             int theme=0xFF000000|capColor(CAP_FAB);
+            if(pixelTheme()||cartoonTheme()){
+                // v17.39: no offset shadow slab behind ＋ either.
+                RectF fr=new RectF(b.left+0.5f,b.top+0.5f,b.right-0.5f,b.bottom-0.5f);
+                float frad=pixelTheme()?dp(4):fr.height()/2f; // v17.34 ＋ matches pixel UI square
+                fp.setStyle(Paint.Style.FILL);
+                fp.setShader(new LinearGradient(0,fr.top,0,fr.bottom,
+                    new int[]{scaleAlpha(mixC(theme,0xFFFFFFFF,0.16f),opF),
+                              scaleAlpha(theme,opF),
+                              scaleAlpha(mixC(theme,0xFF000000,0.10f),opF)},
+                    new float[]{0f,0.52f,1f},Shader.TileMode.CLAMP));
+                if(pixelTheme())c.drawRoundRect(fr,frad,frad,fp);else c.drawOval(fr,fp);
+                fp.setShader(null);
+                sp.setShader(null);sp.setStyle(Paint.Style.STROKE);
+                sp.setStrokeWidth(dp(pixelTheme()?1.6f:1.8f)); // v17.34 same outline as capsules
+                sp.setColor(pixelTheme()?0xFF2F9E7E:0xFF20242B); // v17.41 ＋边框同其他胶囊青绿描边
+                float inset=sp.getStrokeWidth()/2f;
+                RectF of=new RectF(fr.left+inset,fr.top+inset,fr.right-inset,fr.bottom-inset);
+                if(pixelTheme())c.drawRoundRect(of,frad,frad,sp);else c.drawOval(of,sp);
+                return;
+            }
             // v16.66: + button is a liquid-glass disc too (theme
             // tint kept vivid, white glyph on top, elevation oval
             // shadow unchanged, scroll fade is view alpha).
@@ -1491,8 +1666,12 @@ public class MainActivity extends Activity {
             c.drawOval(sf,sp);
         }
         public void getOutline(Outline o){Rect b=getBounds();
-            if(Math.abs(b.width()-b.height())<=2&&radius>=Math.min(b.width(),b.height())/2f-1.5f)o.setOval(b);
-            else o.setRoundRect(b,(int)Math.min(radius,Math.min(b.width(),b.height())/2f));}
+            // v17.33: pixel outline must match the drawn 4dp square
+            // corners - the old 23dp card outline cast a big-arc
+            // shadow peeking past the dialog border (owner: 窗口边框没做好).
+            float orad=pixelTheme()?Math.min(radius,dp(4)):radius;
+            if(!pixelTheme()&&Math.abs(b.width()-b.height())<=2&&radius>=Math.min(b.width(),b.height())/2f-1.5f)o.setOval(b);
+            else o.setRoundRect(b,(int)Math.min(orad,Math.min(b.width(),b.height())/2f));}
         public void setAlpha(int a){fp.setAlpha(a);}
         public void setColorFilter(ColorFilter cf){fp.setColorFilter(cf);}
         public int getOpacity(){return opaque?PixelFormat.OPAQUE:PixelFormat.TRANSLUCENT;}
@@ -1507,9 +1686,25 @@ public class MainActivity extends Activity {
     // v16.0: fill alphas restored to v8.8 dex values
     // (glass 0x66/0x80/0x8C/0x73, glassSoft 0x4D/0x66/0x73/0x59),
     // theme tint colours kept.
-    GlassDrawable glass(float r){return new GlassDrawable(r,
+    GlassDrawable glass(float r){if(pixelTheme())return new GlassDrawable(r,
+        new int[]{0xE61B2A52,0xE616213F,0xE6101A3A,0xE61B2A52},0x3339FF88);
+        if(cartoonTheme())return new GlassDrawable(r,
+        new int[]{0xF2FFFFFF,0xEDFFF8E7,0xE8FFE3EC,0xF2FFFFFF},0x1AFF4B4B);
+        if(iosTheme())return new GlassDrawable(r,
+        new int[]{0xE6FFFBF4,0xD9FFF3E2,0xCCE2F3F0,0xE6FFFBF4},0x1AFF7A45);
+        if(darkTheme())return new GlassDrawable(r,
+        new int[]{0xCC1C2333,0xD91A2130,0xE0171E2C,0xCC1C2333},0x332E4A7A);
+        return new GlassDrawable(r,
         new int[]{0x66DCEBFF,alphaC(tintC(0.88f),0x80),alphaC(tintC(0.82f),0x8C),0x73EAF4FF},glowC());}
-    GlassDrawable glassSoft(float r){return new GlassDrawable(r,
+    GlassDrawable glassSoft(float r){if(pixelTheme())return new GlassDrawable(r,
+        new int[]{0xD91B2A52,0xCC16213F,0xCC101A3A,0xD91B2A52},0x2639FF88);
+        if(cartoonTheme())return new GlassDrawable(r,
+        new int[]{0xE6FFF3D6,0xD9FFF1D6,0xD9DFF4FF,0xE6FFF3D6},0x14000000);
+        if(iosTheme())return new GlassDrawable(r,
+        new int[]{0xD9F7E8D4,0xCCF3E7D2,0xCCE0EFEA,0xD9F7E8D4},0x14000000); // 加州 sand track
+        if(darkTheme())return new GlassDrawable(r,
+        new int[]{0xCC232B3D,0xD9202738,0xE01C2333,0xCC232B3D},0x332E4A7A);
+        return new GlassDrawable(r,
         new int[]{0x4DDCEBFF,alphaC(tintC(0.88f),0x66),alphaC(tintC(0.82f),0x73),0x59EAF4FF},
         alphaC(mixC(accent(),0xFFFFFFFF,0.45f),0x26));}
     // v15.2: dialog body fully OPAQUE (was ~86-90% alpha). The
@@ -1518,16 +1713,43 @@ public class MainActivity extends Activity {
     // owner's 2026-12-26 video of 分类详情. Frosted look is kept by
     // the gradient + milk/grain/highlight overlays, not transparency.
     // v16.0: v8.8 glassDialog alphas 0xEA/0xF0/0xF2/0xED.
-    GlassDrawable glassDialog(float r){return new GlassDrawable(r,
+    GlassDrawable glassDialog(float r){if(pixelTheme())return new GlassDrawable(r,
+        new int[]{0xF51B2A52,0xF216213F,0xF2101A3A,0xF51B2A52},0x3339FF88);
+        if(cartoonTheme())return new GlassDrawable(r,
+        new int[]{0xFAFFFFFF,0xF7FFF8E7,0xF2FFEAF2,0xFAFFFFFF},0x1AFF4B4B);
+        if(iosTheme())return new GlassDrawable(r,
+        new int[]{0xF2FFFBF4,0xEDFFF4E4,0xE8E6F4F1,0xF2FFFBF4},0x1AFF7A45);
+        if(darkTheme())return new GlassDrawable(r,
+        new int[]{0xF01B2233,0xF51A2130,0xF7171E2C,0xF01B2233},0x332E4A7A);
+        return new GlassDrawable(r,
         new int[]{0xEAEFF8FF,alphaC(tintC(0.94f),0xF0),alphaC(tintC(0.90f),0xF2),0xEDF4FAFF},glowC());}
     // Near-opaque pill glass （备注/日期/时间/回到今天）: theme-tinted.
-    GlassDrawable glassPillOpaque(float r){return new GlassDrawable(r,
+    GlassDrawable glassPillOpaque(float r){if(pixelTheme())return new GlassDrawable(r,
+        new int[]{0xF21B2A52,0xED16213F,0xE6101A3A},0x3339FF88).asCapsule();
+        if(cartoonTheme())return new GlassDrawable(r,
+        new int[]{0xF7FFFFFF,0xF2FFF3D6,0xEDFFE3EC},0x1AFF4B4B).asCapsule();
+        if(darkTheme())return new GlassDrawable(r,
+        new int[]{0xE6232B3D,0xDE202738,0xD91C2333},0x332E4A7A).asCapsule();
+        return new GlassDrawable(r,
         new int[]{0xE6FFFFFF,alphaC(tintC(0.92f),0xDE),alphaC(tintC(0.86f),0xD9)},glowC()).asCapsule();}
-    GlassDrawable tabBarGlass(){return new GlassDrawable(34,
+    GlassDrawable tabBarGlass(){if(pixelTheme())return new GlassDrawable(34,
+        new int[]{0xE61B2A52,0xE616213F,0xE6101A3A,0xE61B2A52},0x3339FF88).asFlatShadow(); // v17.32 no slab: pill gaps truly equal
+        if(cartoonTheme())return new GlassDrawable(34,
+        new int[]{0xF2FFFFFF,0xEDFFF3D6,0xE8FFE3EC,0xF2FFFFFF},0x1AFF4B4B);
+        if(iosTheme())return new GlassDrawable(34,
+        new int[]{0xB8FFFBF4,0xA6FFF3E2,0xA6E2F3F0,0xB8FFFBF4},0x1AFF7A45); // 加州 translucent liquid tab bar
+        if(darkTheme())return new GlassDrawable(34,
+        new int[]{0xE61A2130,0xE0171E2C,0xD9141B28,0xE61A2130},0x332E4A7A);
+        return new GlassDrawable(34,
         // v15.8: near-opaque bar - the old 0x73-0x99 fill let流水
         // text read through the tab bar while scrolling/jiggling.
         new int[]{alphaC(tintC(0.92f),0x99),alphaC(tintC(0.88f),0x8C),
                   alphaC(tintC(0.84f),0x80),alphaC(tintC(0.92f),0x99)},glowC());}
+    GlassDrawable tabSearchGlass(boolean sel){int a=capColor(CAP_TAB);
+        if(sel)return new GlassDrawable(40,new int[]{alphaC(mixC(a,0xFFFFFFFF,0.72f),0xE6),alphaC(mixC(a,0xFFFFFFFF,0.55f),0xD9),alphaC(mixC(a,0xFFFFFFFF,0.78f),0xE6)},alphaC(a,0x40));
+        return tabBarGlass();}
+    static int tabSlot(int idx){return idx;}
+    static int slotTab(int slot){return slot;}
     // v13.6: all coloured capsules share ONE depth (owner: 胶囊蓝红绿
     // 颜色深浅统一,不被毛玻璃洗白). glassTint now renders exactly like
     // the deep-red delete capsule: opaque fill, minimal white sheen,
@@ -1566,14 +1788,25 @@ public class MainActivity extends Activity {
         new int[]{0xFF000000|capColor(CAP_FAB),
                   0xFF000000|capColor(CAP_FAB)},
         alphaC(capColor(CAP_FAB),0x33)).asFabSolid();}
-    int fabPlusColor(){return Color.WHITE;}
+    int fabPlusColor(){return pixelTheme()?0xFF101A3A:Color.WHITE;}
     // v14.5: group capsule keeping its default look until coloured -
     // light groups stay pale glass, the rest are solid tint.
     GlassDrawable capGlass(int g,float r){
         if(!capLightDefault(g))return capTint(g,r);
+        if(pixelTheme())return new GlassDrawable(r,
+            new int[]{0xF21B2A52,0xED16213F,0xE6101A3A},0x3339FF88).asCapGroup(g);
+        if(cartoonTheme())return new GlassDrawable(r,
+            g==CAP_INPUT?new int[]{0xF7FFFFFF,0xF2FFF8E7,0xEDFFEAF2}
+                        :new int[]{0xF2FFF3D6,0xEDFFF1D6,0xE8DFF4FF},
+            0x14000000).asCapGroup(g);
+        if(iosTheme())return new GlassDrawable(r, // v17.27 加州 sand fill, warm translucent
+            g==CAP_INPUT?new int[]{0xF2FFFBF4,0xEAFFF4E4,0xE6E6F4F1}
+                        :new int[]{0xE0F7E8D4,0xD9F3E7D2,0xE0E0EFEA},
+            0x14000000).asCapGroup(g);
         if(g==CAP_CANCEL||g==CAP_SYNC)
-            return new GlassDrawable(r,
-                new int[]{0xEDE3E3E6,0xEAE9E9EB,0xEDE9E9F2},
+            return new GlassDrawable(r,darkTheme()
+                ?new int[]{0xED232936,0xEA20262F,0xED232936}
+                :new int[]{0xEDE3E3E6,0xEAE9E9EB,0xEDE9E9F2},
                 0x1A000000).asCapGroup(g);
         if(g==CAP_INPUT)
             return new GlassDrawable(r,
@@ -1596,6 +1829,16 @@ public class MainActivity extends Activity {
     // Dark summary card: deep desaturated shade of the accent hue
     // (boy navy / girl deep plum before, now any DIY hue).
     GlassDrawable glassDark(float r){
+        if(pixelTheme())return new GlassDrawable(r,
+            new int[]{0xFF14264D,0xFF0E1B38,0xFF081426},0x4039FF88);
+        if(cartoonTheme())return new GlassDrawable(r,
+            new int[]{0xFF35A6E8,0xFF2D9CDB,0xFF1E7FB8},0x40FFD93D);
+        if(iosTheme())return new GlassDrawable(r, // v17.27 加州太平洋 summary glass
+            new int[]{0xFF12A5B4,0xFF0E7C86,0xFF0A5E6E},0x40FF7A45);
+        if(whiteTheme())return new GlassDrawable(r,
+            new int[]{0xFFF0F0EC,0xFFEBEBE6,0xFFE4E4DE},0x10000000);
+        if(darkTheme())return new GlassDrawable(r,
+            new int[]{0xFF232E45,0xFF1B2438,0xFF141B2A},0x403A5A8C);
         if(clashAccent!=0)return new GlassDrawable(r,
             new int[]{alphaC(mixC(accent(),0xFF000000,0.30f),0xE0),
                       alphaC(mixC(accent(),0xFF000000,0.48f),0xD9),
@@ -1661,8 +1904,198 @@ public class MainActivity extends Activity {
     boolean isBrand(String icon){return "__wechat__".equals(icon)||"__alipay__".equals(icon);}
     String brandText(String icon){return isBrand(icon)?"¥":icon;}
     View iconView(String icon,float textSize){return iconView(icon,textSize,false);}
+    // v16.97 简约线条图标 (owner sample): one Canvas line-icon set for
+    // categories/income/accounts/tabs - flat stroke, recognisable at a
+    // glance, colour per icon like the approved sample. Legacy emoji
+    // stored in old account data map onto the same line icons.
+    static String lineToken(String icon){
+        if(icon==null)return null;
+        if(icon.startsWith("__line_"))return icon;
+        switch(icon){
+            case "🍜":return "__line_food__"; case "🚌":return "__line_bus__";
+            case "🛍️":case "🛍":return "__line_bag__"; case "🎮":return "__line_game__";
+            case "📚":return "__line_book__"; case "💊":return "__line_pill__";
+            case "📱":return "__line_phone__"; case "🧴":return "__line_bottle__";
+            case "👥":return "__line_people__"; case "💼":return "__line_brief__";
+            case "📦":return "__line_box__"; case "🧾":return "__line_list__";
+            case "🏡":case "👛":return "__line_wallet__";
+            case "💵":case "💸":return "__line_money__";
+            case "🧑‍💻":return "__line_clock__"; case "📈":return "__line_chart__";
+            case "🧧":return "__line_red__"; case "💰":return "__line_star__";
+            case "💳":return "__line_card__"; case "🎓":return "__line_school__";
+            default:return null;}}
+    static int lineColor(String t){
+        switch(t){
+            case "__line_food__":return 0xFFF08A1D; case "__line_bus__":return 0xFF2E7DE0;
+            case "__line_bag__":return 0xFFF24E93; case "__line_game__":return 0xFF8B5CF6;
+            case "__line_book__":return 0xFF12A594; case "__line_pill__":return 0xFFE5484D;
+            case "__line_phone__":return 0xFF2E7DE0; case "__line_bottle__":return 0xFF1CA65A;
+            case "__line_people__":return 0xFF8B5CF6; case "__line_brief__":return 0xFFC2701E;
+            case "__line_box__":return 0xFFC2701E; case "__line_list__":return 0xFF5F6B7A;
+            case "__line_wallet__":return 0xFFF06A3A; case "__line_money__":case "__line_salary__":return 0xFF1CA65A;
+            case "__line_clock__":return 0xFF2E7DE0; case "__line_chart__":return 0xFF12A594;
+            case "__line_red__":return 0xFFE53A2E; case "__line_star__":return 0xFFF5A623;
+            case "__line_cash__":return 0xFF1CA65A; case "__line_card__":return 0xFF2E7DE0;
+            case "__line_school__":return 0xFF6C5CE7;
+            case "__line_calendar__":return 0xFFD95D54;
+            case "__line_budget__":return 0xFFE5484D;
+            default:return INK;}}
+    class LineIconView extends View{
+        final String token; int col;
+        final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
+        LineIconView(String t){super(MainActivity.this);token=t;col=lineColor(t);
+            p.setStyle(Paint.Style.STROKE);p.setStrokeCap(Paint.Cap.ROUND);
+            p.setStrokeJoin(Paint.Join.ROUND);}
+        void setLineColor(int c){col=c;invalidate();}
+        float X(float f){return getWidth()*(0.5f+(f-0.5f)*0.78f);}
+        float Y(float f){return getHeight()*(0.5f+(f-0.5f)*0.78f);}
+        void ln(Canvas c,float x1,float y1,float x2,float y2){c.drawLine(X(x1),Y(y1),X(x2),Y(y2),p);}
+        void rr(Canvas c,float x1,float y1,float x2,float y2,float r){
+            c.drawRoundRect(new RectF(X(x1),Y(y1),X(x2),Y(y2)),r*getWidth(),r*getWidth(),p);}
+        void ci(Canvas c,float x,float y,float r){c.drawCircle(X(x),Y(y),r*getWidth()*0.78f,p);}
+        void dot(Canvas c,float x,float y){p.setStyle(Paint.Style.FILL);
+            c.drawCircle(X(x),Y(y),getWidth()*0.040f,p);p.setStyle(Paint.Style.STROKE);}
+        protected void onDraw(Canvas c){
+            float u=Math.min(getWidth(),getHeight()); if(u<=0)return;
+            p.setColor(col);p.setStrokeWidth(Math.max(1.5f,u*0.066f));
+            switch(token){
+            case "__line_food__":
+                ln(c,0.62f,0.18f,0.86f,0.10f);ln(c,0.58f,0.30f,0.84f,0.24f);
+                Path bowl=new Path();bowl.moveTo(X(0.14f),Y(0.42f));
+                bowl.quadTo(X(0.18f),Y(0.82f),X(0.50f),Y(0.82f));
+                bowl.quadTo(X(0.82f),Y(0.82f),X(0.86f),Y(0.42f));
+                ln(c,0.12f,0.42f,0.88f,0.42f);c.drawPath(bowl,p);ln(c,0.38f,0.88f,0.62f,0.88f);c.drawArc(new RectF(X(0.28f),Y(0.10f),X(0.42f),Y(0.32f)),180,180,false,p);break;
+            case "__line_bus__":
+                rr(c,0.20f,0.14f,0.80f,0.78f,0.10f);ln(c,0.20f,0.48f,0.80f,0.48f);
+                ln(c,0.50f,0.14f,0.50f,0.48f);dot(c,0.33f,0.66f);dot(c,0.67f,0.66f);
+                ln(c,0.30f,0.78f,0.30f,0.88f);ln(c,0.70f,0.78f,0.70f,0.88f);ln(c,0.40f,0.66f,0.60f,0.66f);rr(c,0.40f,0.20f,0.60f,0.30f,0.03f);break;
+            case "__line_bag__":
+                rr(c,0.22f,0.34f,0.78f,0.86f,0.06f);
+                c.drawArc(new RectF(X(0.36f),Y(0.12f),X(0.64f),Y(0.44f)),180,180,false,p);
+                ci(c,0.66f,0.68f,0.07f);ln(c,0.30f,0.46f,0.30f,0.78f);break;
+            case "__line_game__":
+                rr(c,0.10f,0.32f,0.90f,0.72f,0.20f);
+                ln(c,0.30f,0.44f,0.30f,0.60f);ln(c,0.22f,0.52f,0.38f,0.52f);
+                dot(c,0.64f,0.44f);dot(c,0.76f,0.54f);dot(c,0.64f,0.62f);dot(c,0.52f,0.54f);break;
+            case "__line_book__":
+                ln(c,0.50f,0.24f,0.50f,0.80f);
+                Path bk=new Path();bk.moveTo(X(0.50f),Y(0.24f));
+                bk.quadTo(X(0.32f),Y(0.14f),X(0.16f),Y(0.20f));bk.lineTo(X(0.16f),Y(0.76f));
+                bk.quadTo(X(0.32f),Y(0.70f),X(0.50f),Y(0.80f));
+                bk.quadTo(X(0.68f),Y(0.70f),X(0.84f),Y(0.76f));bk.lineTo(X(0.84f),Y(0.20f));
+                bk.quadTo(X(0.68f),Y(0.14f),X(0.50f),Y(0.24f));c.drawPath(bk,p);
+                // v17.09 owner: 学习图标简约一点 - only open-book outline + spine, no inner lines
+                break;
+            case "__line_pill__":
+                c.save();c.rotate(45,getWidth()/2f,getHeight()/2f);
+                rr(c,0.30f,0.14f,0.70f,0.86f,0.20f);ln(c,0.30f,0.50f,0.70f,0.50f);c.restore();ci(c,0.74f,0.74f,0.13f);ln(c,0.65f,0.83f,0.83f,0.65f);break;
+            case "__line_phone__":
+                rr(c,0.30f,0.10f,0.70f,0.90f,0.08f);ln(c,0.44f,0.80f,0.56f,0.80f);
+                c.drawArc(new RectF(X(0.62f),Y(0.08f),X(0.92f),Y(0.38f)),-60,70,false,p);c.drawArc(new RectF(X(0.66f),Y(0.14f),X(0.86f),Y(0.34f)),-60,70,false,p);dot(c,0.50f,0.18f);break;
+            case "__line_bottle__":
+                rr(c,0.32f,0.36f,0.68f,0.88f,0.10f);ln(c,0.50f,0.36f,0.50f,0.24f);
+                ln(c,0.50f,0.24f,0.68f,0.24f);ln(c,0.68f,0.24f,0.68f,0.32f);
+                ln(c,0.40f,0.36f,0.60f,0.36f);Path dr=new Path();dr.moveTo(X(0.50f),Y(0.52f));dr.quadTo(X(0.62f),Y(0.66f),X(0.56f),Y(0.74f));dr.quadTo(X(0.50f),Y(0.80f),X(0.44f),Y(0.74f));dr.quadTo(X(0.38f),Y(0.66f),X(0.50f),Y(0.52f));c.drawPath(dr,p);break;
+            case "__line_people__":
+                ci(c,0.38f,0.34f,0.16f);
+                c.drawArc(new RectF(X(0.14f),Y(0.52f),X(0.62f),Y(0.96f)),180,180,false,p);
+                ci(c,0.70f,0.40f,0.12f);
+                c.drawArc(new RectF(X(0.54f),Y(0.56f),X(0.90f),Y(0.92f)),180,180,false,p);break;
+            case "__line_brief__":
+                rr(c,0.14f,0.34f,0.86f,0.82f,0.08f);
+                c.drawArc(new RectF(X(0.36f),Y(0.16f),X(0.64f),Y(0.42f)),180,180,false,p);
+                ln(c,0.14f,0.54f,0.86f,0.54f);rr(c,0.43f,0.47f,0.57f,0.63f,0.03f);dot(c,0.50f,0.55f);break;
+            case "__line_box__":
+                ln(c,0.50f,0.14f,0.86f,0.32f);ln(c,0.86f,0.32f,0.86f,0.70f);
+                ln(c,0.86f,0.70f,0.50f,0.88f);ln(c,0.50f,0.88f,0.14f,0.70f);
+                ln(c,0.14f,0.70f,0.14f,0.32f);ln(c,0.14f,0.32f,0.50f,0.14f);
+                ln(c,0.14f,0.32f,0.50f,0.50f);ln(c,0.86f,0.32f,0.50f,0.50f);
+                ln(c,0.50f,0.50f,0.50f,0.88f);ln(c,0.32f,0.23f,0.68f,0.41f);ln(c,0.62f,0.62f,0.74f,0.56f);break;
+            case "__line_list__":
+                // v17.04 owner: 其他图标去掉点，只横线
+                rr(c,0.24f,0.12f,0.76f,0.88f,0.08f);
+                ln(c,0.36f,0.34f,0.64f,0.34f);ln(c,0.36f,0.52f,0.64f,0.52f);ln(c,0.36f,0.70f,0.56f,0.70f);break;
+            case "__line_tablist__":
+                // v17.02 owner: 明细图标横线上的点去掉，只留清单线条
+                rr(c,0.24f,0.12f,0.76f,0.88f,0.08f);
+                ln(c,0.36f,0.34f,0.64f,0.34f);ln(c,0.36f,0.52f,0.64f,0.52f);ln(c,0.36f,0.70f,0.56f,0.70f);break;
+            case "__line_budget__":
+                // v17.02: 简约线条靶心（预算），替代 emoji
+                ci(c,0.50f,0.50f,0.38f);ci(c,0.50f,0.50f,0.24f);dot(c,0.50f,0.50f);break;
+            case "__line_wallet__":case "__line_tabwallet__":
+                rr(c,0.14f,0.30f,0.86f,0.78f,0.10f);
+                ln(c,0.14f,0.30f,0.66f,0.16f);ln(c,0.66f,0.16f,0.78f,0.30f);
+                ci(c,0.72f,0.54f,0.08f);dot(c,0.72f,0.54f);ln(c,0.24f,0.42f,0.56f,0.42f);break;
+            case "__line_salary__":
+                // v17.07 owner: 工资图标重做，工资卡+¥徽章，和现金钞票区分
+                rr(c,0.10f,0.22f,0.86f,0.74f,0.09f);ln(c,0.10f,0.40f,0.86f,0.40f);
+                ln(c,0.22f,0.58f,0.46f,0.58f);
+                p.setStyle(Paint.Style.FILL);ci(c,0.72f,0.74f,0.17f);
+                p.setColor(0xFFFFFFFF);p.setTextAlign(Paint.Align.CENTER);
+                p.setTypeface(Typeface.DEFAULT_BOLD);p.setTextSize(u*0.26f);
+                c.drawText("¥",X(0.72f),Y(0.835f),p);p.setColor(col);
+                p.setStyle(Paint.Style.STROKE);p.setTextAlign(Paint.Align.LEFT);break;
+            case "__line_money__":case "__line_cash__":
+                // v17.04 owner: 现金图标里面改¥
+                rr(c,0.10f,0.28f,0.90f,0.72f,0.06f);
+                p.setStyle(Paint.Style.FILL);p.setTextAlign(Paint.Align.CENTER);
+                p.setTypeface(Typeface.DEFAULT_BOLD);p.setTextSize(u*0.36f);
+                c.drawText("¥",X(0.50f),Y(0.63f),p);
+                p.setStyle(Paint.Style.STROKE);p.setTextAlign(Paint.Align.LEFT);break;
+            case "__line_clock__":
+                ci(c,0.50f,0.50f,0.38f);ln(c,0.50f,0.50f,0.50f,0.30f);
+                ln(c,0.50f,0.50f,0.64f,0.58f);dot(c,0.50f,0.50f);ln(c,0.50f,0.16f,0.50f,0.22f);ln(c,0.50f,0.78f,0.50f,0.84f);ln(c,0.16f,0.50f,0.22f,0.50f);ln(c,0.78f,0.50f,0.84f,0.50f);break;
+            case "__line_chart__":
+                ln(c,0.18f,0.82f,0.18f,0.60f);ln(c,0.42f,0.82f,0.42f,0.44f);
+                ln(c,0.66f,0.82f,0.66f,0.30f);
+                ln(c,0.14f,0.42f,0.40f,0.28f);ln(c,0.40f,0.28f,0.56f,0.38f);
+                ln(c,0.56f,0.38f,0.84f,0.16f);ln(c,0.70f,0.14f,0.84f,0.16f);
+                ln(c,0.84f,0.16f,0.82f,0.30f);ln(c,0.12f,0.86f,0.88f,0.86f);break;
+            case "__line_red__":
+                // v17.00 owner: 红包里面不要横线，只留框+¥
+                rr(c,0.26f,0.10f,0.74f,0.90f,0.08f);
+                p.setStyle(Paint.Style.FILL);p.setTextAlign(Paint.Align.CENTER);
+                p.setTypeface(Typeface.DEFAULT_BOLD);p.setTextSize(u*0.44f);
+                c.drawText("¥",X(0.50f),Y(0.68f),p);
+                p.setStyle(Paint.Style.STROKE);p.setTextAlign(Paint.Align.LEFT);break;
+            case "__line_star__":
+                Path st=new Path();
+                for(int i=0;i<10;i++){double a=-Math.PI/2+i*Math.PI/5;
+                    float r=i%2==0?0.40f:0.17f;
+                    float px=0.5f+(float)(r*Math.cos(a)),py=0.5f+(float)(r*Math.sin(a));
+                    if(i==0)st.moveTo(X(px),Y(py));else st.lineTo(X(px),Y(py));}
+                st.close();c.drawPath(st,p);break; // v17.09 owner: 其他图标里面不要有点
+            case "__line_card__":
+                rr(c,0.10f,0.26f,0.90f,0.74f,0.08f);ln(c,0.10f,0.42f,0.90f,0.42f);
+                rr(c,0.20f,0.54f,0.36f,0.66f,0.02f);ln(c,0.48f,0.60f,0.78f,0.60f);break;
+            case "__line_school__":
+                ln(c,0.18f,0.88f,0.18f,0.44f);ln(c,0.82f,0.88f,0.82f,0.44f);
+                ln(c,0.10f,0.44f,0.50f,0.20f);ln(c,0.50f,0.20f,0.90f,0.44f);
+                rr(c,0.42f,0.62f,0.58f,0.88f,0.02f);ci(c,0.50f,0.42f,0.07f);ln(c,0.50f,0.20f,0.50f,0.10f);ln(c,0.50f,0.10f,0.64f,0.14f);ln(c,0.64f,0.14f,0.50f,0.18f);dot(c,0.30f,0.62f);dot(c,0.70f,0.62f);break;
+            case "__line_bars__":
+                p.setStyle(Paint.Style.FILL);c.drawRoundRect(new RectF(X(0.16f),Y(0.56f),X(0.32f),Y(0.84f)),u*0.05f,u*0.05f,p);c.drawRoundRect(new RectF(X(0.42f),Y(0.38f),X(0.58f),Y(0.84f)),u*0.05f,u*0.05f,p);c.drawRoundRect(new RectF(X(0.68f),Y(0.18f),X(0.84f),Y(0.84f)),u*0.05f,u*0.05f,p);p.setStyle(Paint.Style.STROKE);ln(c,0.12f,0.88f,0.90f,0.88f);break;
+            case "__line_pie__":
+                ci(c,0.46f,0.54f,0.34f);ln(c,0.46f,0.54f,0.46f,0.20f);
+                ln(c,0.46f,0.54f,0.76f,0.70f);
+                Path sl=new Path();sl.moveTo(X(0.58f),Y(0.42f));
+                sl.lineTo(X(0.58f),Y(0.14f));
+                sl.arcTo(new RectF(X(0.24f),Y(0.08f),X(0.92f),Y(0.76f)),-90,80,false);
+                sl.close();c.drawPath(sl,p);break;
+            case "__line_calendar__":
+                rr(c,0.16f,0.22f,0.84f,0.86f,0.08f);ln(c,0.16f,0.42f,0.84f,0.42f);
+                ln(c,0.34f,0.12f,0.34f,0.30f);ln(c,0.66f,0.12f,0.66f,0.30f);
+                dot(c,0.34f,0.58f);dot(c,0.50f,0.58f);dot(c,0.66f,0.58f);
+                dot(c,0.34f,0.74f);dot(c,0.50f,0.74f);break;
+            case "__line_search__":
+                ci(c,0.44f,0.44f,0.30f);ln(c,0.66f,0.66f,0.88f,0.88f);c.drawArc(new RectF(X(0.26f),Y(0.26f),X(0.50f),Y(0.50f)),180,90,false,p);break;
+            default:ci(c,0.50f,0.50f,0.34f);break;
+            }
+        }
+    }
     View iconView(String icon,float textSize,boolean square){
         if(isBrand(icon))return new BrandIconView("__wechat__".equals(icon),!square);
+        String tok=lineToken(icon);
+        if(tok!=null)return new LineIconView(tok);
         TextView t=tv(icon,textSize,INK,false);t.setGravity(Gravity.CENTER);return t;
     }
     // Backdrop: LIGHT pastel rainbow gradient (owner: not too dark) - sky blue
@@ -1671,6 +2104,64 @@ public class MainActivity extends Activity {
     // pattern, no ribbons, no animation, no scroll parallax. Anchored to
     // the full physical screen size, so opening the keyboard / typing in
     // search (which resizes the window) does not rescale or shift it.
+
+    // v17.29 theme backdrop ornaments. Aurora is cached once, so
+    // these detailed sprites/stickers cost nothing while scrolling.
+    void drawPixelSprite(Canvas c,Paint p,String[] rows,float x,float y,float cell,int color){
+        p.setShader(null);p.setStyle(Paint.Style.FILL);p.setColor(color);
+        for(int r=0;r<rows.length;r++)
+            for(int col=0;col<rows[r].length();col++)
+                if(rows[r].charAt(col)!='.')
+                    c.drawRect(x+col*cell,y+r*cell,x+(col+1)*cell+0.5f,y+(r+1)*cell+0.5f,p);
+    }
+    void drawPixelHeart(Canvas c,Paint p,float x,float y,float cell,int color){
+        drawPixelSprite(c,p,new String[]{".XX.XX.","XXXXXXX","XXXXXXX",".XXXXX.","..XXX..","...X..."},x,y,cell,color);
+    }
+    void drawPixelCoin(Canvas c,Paint p,float x,float y,float cell){
+        p.setShader(null);p.setStyle(Paint.Style.FILL);
+        p.setColor(0xFFFFD93D);
+        c.drawRect(x+cell,y,x+5*cell,y+6*cell,p);
+        c.drawRect(x,y+cell,x+6*cell,y+5*cell,p);
+        p.setColor(0xFFFFF3A6);c.drawRect(x+cell,y+cell,x+5*cell,y+5*cell,p);
+        p.setColor(0xFFB8860B);c.drawRect(x+2.6f*cell,y+1.4f*cell,x+3.4f*cell,y+4.6f*cell,p);
+        c.drawRect(x+1.8f*cell,y+2.2f*cell,x+4.2f*cell,y+2.9f*cell,p);
+        c.drawRect(x+1.8f*cell,y+3.3f*cell,x+4.2f*cell,y+4.0f*cell,p);
+    }
+    void drawCartoonStar(Canvas c,Paint p,float cx,float cy,float r,int color){
+        Path path=new Path();
+        for(int i=0;i<10;i++){
+            double a=-Math.PI/2+i*Math.PI/5;
+            float rr=i%2==0?r:r*0.46f;
+            float x=cx+(float)(rr*Math.cos(a)),y=cy+(float)(rr*Math.sin(a));
+            if(i==0)path.moveTo(x,y);else path.lineTo(x,y);
+        }
+        path.close();
+        p.setShader(null);p.setStyle(Paint.Style.FILL);p.setColor(color);c.drawPath(path,p);
+        p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(2));p.setColor(0xFF20242B);c.drawPath(path,p);
+        p.setStyle(Paint.Style.FILL);
+    }
+    void drawCartoonHeart(Canvas c,Paint p,float cx,float cy,float r,int color){
+        Path path=new Path();
+        path.moveTo(cx,cy+r*0.85f);
+        path.cubicTo(cx-r*1.25f,cy+r*0.05f,cx-r*0.72f,cy-r*0.95f,cx,cy-r*0.28f);
+        path.cubicTo(cx+r*0.72f,cy-r*0.95f,cx+r*1.25f,cy+r*0.05f,cx,cy+r*0.85f);
+        path.close();
+        p.setShader(null);p.setStyle(Paint.Style.FILL);p.setColor(color);c.drawPath(path,p);
+        p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(2));p.setColor(0xFF20242B);c.drawPath(path,p);
+        p.setStyle(Paint.Style.FILL);
+    }
+    void drawCartoonCloud(Canvas c,Paint p,float x,float y,float s){
+        p.setShader(null);p.setStyle(Paint.Style.FILL);p.setColor(0xFFFFFFFF);
+        c.drawCircle(x,y,dp(22)*s,p);c.drawCircle(x+dp(28)*s,y-dp(8)*s,dp(28)*s,p);
+        c.drawCircle(x+dp(58)*s,y,dp(22)*s,p);
+        c.drawRect(x-dp(20)*s,y,x+dp(78)*s,y+dp(20)*s,p);
+        p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(2.5f));p.setColor(0xFF20242B);
+        c.drawArc(new RectF(x-dp(22)*s,y-dp(22)*s,x+dp(22)*s,y+dp(22)*s),90,180,false,p);
+        c.drawArc(new RectF(x+dp(0)*s,y-dp(36)*s,x+dp(56)*s,y+dp(20)*s),180,180,false,p);
+        c.drawArc(new RectF(x+dp(36)*s,y-dp(22)*s,x+dp(80)*s,y+dp(22)*s),270,180,false,p);
+        c.drawLine(x-dp(20)*s,y+dp(20)*s,x+dp(78)*s,y+dp(20)*s,p);
+        p.setStyle(Paint.Style.FILL);
+    }
     void drawAurora(Canvas c,float w,float h,float ox,float oy){
         Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
         float scrW=getResources().getDisplayMetrics().widthPixels;
@@ -1679,6 +2170,232 @@ public class MainActivity extends Activity {
         // base diagonal. 撞色主题: 主色 pale -> near-white -> 撞色
         // pale, so the backdrop itself carries the colour tension;
         // 男生/女生 presets keep the rainbow aurora.
+
+        if(pixelTheme()){
+            // Deep arcade navy, neon grid, pixel HUD ornaments and a
+            // brick floor. Elements hug the edges so cards stay legible.
+            p.setShader(new LinearGradient(ox,oy,ox+scrW*0.25f,oy+scrH,
+                new int[]{0xFF101A3A,0xFF0B1530,0xFF07101F,0xFF0B2A3A},
+                new float[]{0f,0.38f,0.74f,1f},Shader.TileMode.CLAMP));
+            c.drawRect(ox,oy,ox+w,oy+h,p);p.setShader(null);
+            p.setAntiAlias(false);
+            p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(1f,dp(1)*0.7f));
+            p.setColor(0x1839D5FF);
+            for(float x=ox;x<=ox+w;x+=dp(24))c.drawLine(x,oy,x,oy+h,p);
+            for(float y=oy;y<=oy+h;y+=dp(24))c.drawLine(ox,y,ox+w,y,p);
+            p.setStyle(Paint.Style.FILL);
+            int[] starCols={0xFFFFFFFF,0xFFFFD93D,0xFF39D5FF,0xFFFF7AC8};
+            for(int i=0;i<90;i++){
+                float x=ox+scrW*(((i*67)%100)/100f);
+                float y=oy+scrH*(((i*41+17)%100)/100f);
+                float cell=dp(i%7==0?4:2.5f);
+                p.setColor(starCols[i%starCols.length]);
+                c.drawRect(x,y,x+cell,y+cell,p);
+                if(i%11==0){c.drawRect(x-cell,y+cell*0.35f,x+cell*2,y+cell*0.65f,p);
+                    c.drawRect(x+cell*0.35f,y-cell,x+cell*0.65f,y+cell*2,p);}
+            }
+            // HUD hearts + coin, upper-right / left edge.
+            drawPixelHeart(c,p,ox+scrW*0.79f,oy+scrH*0.055f,dp(3.2f),0xFFFF4D6D);
+            drawPixelHeart(c,p,ox+scrW*0.875f,oy+scrH*0.055f,dp(3.2f),0xFFFF4D6D);
+            drawPixelHeart(c,p,ox+scrW*0.96f,oy+scrH*0.055f,dp(3.2f),0xFF33415E);
+            drawPixelCoin(c,p,ox+dp(8),oy+scrH*0.34f,dp(4));
+            drawPixelCoin(c,p,ox+scrW-dp(42),oy+scrH*0.48f,dp(5));
+            // ? block.
+            float qx=ox+scrW-dp(62),qy=oy+scrH*0.22f,qs=dp(46);
+            p.setColor(0xFFFF9F1C);c.drawRect(qx,qy,qx+qs,qy+qs,p);
+            p.setColor(0xFFFFC65C);c.drawRect(qx+dp(5),qy+dp(5),qx+qs-dp(5),qy+qs-dp(5),p);
+            p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(3));p.setColor(0xFF07101F);
+            c.drawRect(qx+dp(1.5f),qy+dp(1.5f),qx+qs-dp(1.5f),qy+qs-dp(1.5f),p);
+            p.setStyle(Paint.Style.FILL);p.setColor(0xFF07101F);
+            float riv=dp(4);
+            c.drawRect(qx+dp(5),qy+dp(5),qx+dp(5)+riv,qy+dp(5)+riv,p);
+            c.drawRect(qx+qs-dp(9),qy+dp(5),qx+qs-dp(5),qy+dp(9),p);
+            c.drawRect(qx+dp(5),qy+qs-dp(9),qx+dp(9),qy+qs-dp(5),p);
+            c.drawRect(qx+qs-dp(9),qy+qs-dp(9),qx+qs-dp(5),qy+qs-dp(5),p);
+            p.setAntiAlias(true);p.setTypeface(Typeface.create(Typeface.MONOSPACE,Typeface.BOLD));
+            p.setTextAlign(Paint.Align.CENTER);p.setTextSize(dp(30));p.setColor(0xFFFFFFFF);
+            c.drawText("?",qx+qs/2f,qy+qs*0.74f,p);
+            p.setTextAlign(Paint.Align.LEFT);p.setTypeface(Typeface.DEFAULT);p.setAntiAlias(false);
+            // Pixel hero, lower-left above the tab bar.
+            float hx=ox+dp(10),hy=oy+scrH*0.70f,cell=dp(5);
+            drawPixelSprite(c,p,new String[]{"..XXXXXX..",".XXXXXXXX.","XXSSSSSSXX",".SESSSSES.",".SSSSSSSS.","..SSSSSS.."},
+                hx,hy,cell,0xFFFF4B4B);
+            drawPixelSprite(c,p,new String[]{"...SSSS...","..SSSSSS..",".SSSSSSSS.",".SSSSSSSS."},
+                hx,hy+cell*4,cell,0xFFFFC79A);
+            p.setColor(0xFF20242B);
+            c.drawRect(hx+cell*3,hy+cell*6.4f,hx+cell*3.8f,hy+cell*7.3f,p);
+            c.drawRect(hx+cell*6.2f,hy+cell*6.4f,hx+cell*7,hy+cell*7.3f,p);
+            drawPixelSprite(c,p,new String[]{"..RRRRRR..",".RRBBBBRR.","RRBBBBBBRR",".BBBBBBBB.",".BBB..BBB.",".BBB..BBB."},
+                hx,hy+cell*8,cell,0xFF2D9CDB);
+            p.setColor(0xFFFF4B4B);
+            c.drawRect(hx+cell*2,hy+cell*8,hx+cell*4,hy+cell*11,p);
+            c.drawRect(hx+cell*6,hy+cell*8,hx+cell*8,hy+cell*11,p);
+            p.setColor(0xFFFFD93D);
+            c.drawRect(hx+cell*3.4f,hy+cell*9.4f,hx+cell*4.2f,hy+cell*10.2f,p);
+            c.drawRect(hx+cell*5.8f,hy+cell*9.4f,hx+cell*6.6f,hy+cell*10.2f,p);
+            p.setColor(0xFF6B3410);
+            c.drawRect(hx+cell,hy+cell*14,hx+cell*4.4f,hy+cell*15.2f,p);
+            c.drawRect(hx+cell*5.6f,hy+cell*14,hx+cell*9,hy+cell*15.2f,p);
+            // Brick floor along the bottom edge.
+            float floorY=oy+scrH-dp(58),bh=dp(18),bw=dp(54);
+            for(int row=0;row<4;row++){
+                float y=floorY+row*bh;
+                for(float x=ox-bw+(row%2)*bw/2f;x<ox+w;x+=bw){
+                    p.setColor(row%2==0?0xFF8A4B24:0xFF74401F);
+                    c.drawRect(x+dp(1),y+dp(1),x+bw-dp(1),y+bh-dp(1),p);
+                    p.setColor(0xFFB96A32);
+                    c.drawRect(x+dp(3),y+dp(3),x+bw-dp(3),y+dp(6),p);
+                }
+            }
+            p.setAntiAlias(true);p.setStyle(Paint.Style.FILL);p.setShader(null);
+            return;
+        }
+        if(cartoonTheme()){
+            // Cream sky, rainbow, outlined clouds and
+            // sticker stars/hearts around the edges.
+            p.setShader(new LinearGradient(ox,oy,ox+scrW*0.3f,oy+scrH,
+                new int[]{0xFFDFF4FF,0xFFFFF7DC,0xFFFFE3EE,0xFFE4F7E8},
+                new float[]{0f,0.38f,0.72f,1f},Shader.TileMode.CLAMP));
+            c.drawRect(ox,oy,ox+w,oy+h,p);p.setShader(null);
+            p.setStyle(Paint.Style.FILL);
+            for(int i=0;i<70;i++){
+                float x=ox+scrW*(((i*53)%100)/100f);
+                float y=oy+scrH*(((i*37+11)%100)/100f);
+                p.setColor(i%3==0?0x33FF8FAB:(i%3==1?0x332D9CDB:0x33FFD93D));
+                c.drawCircle(x,y,dp(i%5==0?5:3),p);
+            }
+            // Rainbow, upper-right.
+            float rx=ox+scrW*0.98f,ry=oy+scrH*0.20f;
+            int[] rainbow={0xFFFF4B4B,0xFFFF9F1C,0xFFFFD93D,0xFF22B573,0xFF2D9CDB,0xFF9B5DE5};
+            p.setStyle(Paint.Style.STROKE);p.setStrokeCap(Paint.Cap.ROUND);
+            for(int i=0;i<rainbow.length;i++){
+                p.setColor(rainbow[i]);p.setStrokeWidth(dp(13));
+                float rr=scrW*(0.46f-i*0.035f);
+                c.drawArc(new RectF(rx-rr,ry-rr,rx+rr,ry+rr),180,180,false,p);
+            }
+            p.setStrokeCap(Paint.Cap.BUTT);
+            // v17.36 (owner): cartoon smiling sun removed.
+            drawCartoonCloud(c,p,ox+dp(8),oy+scrH*0.30f,0.82f);
+            drawCartoonCloud(c,p,ox+scrW-dp(92),oy+scrH*0.42f,0.72f);
+            drawCartoonCloud(c,p,ox+dp(18),oy+scrH*0.78f,0.66f);
+            drawCartoonStar(c,p,ox+scrW*0.90f,oy+scrH*0.62f,dp(22),0xFFFFD93D);
+            drawCartoonStar(c,p,ox+scrW*0.08f,oy+scrH*0.56f,dp(17),0xFF7BD3F7);
+            drawCartoonHeart(c,p,ox+scrW*0.92f,oy+scrH*0.78f,dp(20),0xFFFF6B9D);
+            drawCartoonHeart(c,p,ox+scrW*0.10f,oy+scrH*0.90f,dp(16),0xFFFF4B4B);
+            // Speech-bubble sticker, right edge.
+            float bx=ox+scrW-dp(112),by=oy+scrH*0.27f;
+            p.setStyle(Paint.Style.FILL);p.setColor(0xFFFFFFFF);
+            RectF bubble=new RectF(bx,by,bx+dp(96),by+dp(48));
+            c.drawRoundRect(bubble,dp(22),dp(22),p);
+            Path tail=new Path();tail.moveTo(bx+dp(24),by+dp(44));
+            tail.lineTo(bx+dp(10),by+dp(64));tail.lineTo(bx+dp(44),by+dp(46));tail.close();
+            c.drawPath(tail,p);
+            p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(3));p.setColor(0xFF20242B);
+            c.drawRoundRect(bubble,dp(22),dp(22),p);
+            c.drawLine(bx+dp(24),by+dp(45),bx+dp(10),by+dp(64),p);
+            c.drawLine(bx+dp(10),by+dp(64),bx+dp(44),by+dp(46),p);
+            p.setStyle(Paint.Style.FILL);p.setTypeface(Typeface.DEFAULT_BOLD);
+            p.setTextAlign(Paint.Align.CENTER);p.setTextSize(dp(19));p.setColor(0xFF20242B);
+            c.drawText("记一笔!",bx+dp(48),by+dp(31),p);
+            p.setTextAlign(Paint.Align.LEFT);p.setTypeface(Typeface.DEFAULT);
+            p.setStyle(Paint.Style.FILL);p.setShader(null);
+            return;
+        }
+        if(darkTheme()){
+            p.setShader(new LinearGradient(ox,oy,ox,oy+scrH,
+                new int[]{0xFF10141F,0xFF0E121C,0xFF0B0E15,0xFF090C12},
+                new float[]{0f,0.4f,0.75f,1f},Shader.TileMode.CLAMP));
+            c.drawRect(ox,oy,ox+w,oy+h,p);
+            p.setShader(new RadialGradient(ox+scrW*0.85f,oy+scrH*0.08f,scrW*0.9f,
+                new int[]{0x263A5A8C,0x003A5A8C},new float[]{0f,1f},Shader.TileMode.CLAMP));
+            c.drawRect(ox,oy,ox+w,oy+h,p); p.setShader(null); return;
+        }
+        if(iosTheme()){
+            // v17.27 加州风格: sunset sky over sand into Pacific teal,
+            // soft 落日橙/珊瑚/金黄/棕榈绿/太平洋青 glows under
+            // translucent liquid glass.
+            // v17.27 dreamy California: lavender-pink sunset sky melting
+            // into peach sand and mint Pacific, glowing sun halo, soft
+            // horizon bands and tiny sparkles under translucent glass.
+            p.setShader(new LinearGradient(ox,oy,ox+scrW*0.35f,oy+scrH,
+                new int[]{0xFFE3C6F5,0xFFFFC7E3,0xFFFFB59E,0xFFFFE0B8,0xFFCDEFEA,0xFFA8DFF0},
+                new float[]{0f,0.22f,0.45f,0.62f,0.84f,1f},Shader.TileMode.CLAMP));
+            c.drawRect(ox,oy,ox+w,oy+h,p);
+            float[][] ig={{0.05f,0.03f,0.95f},{0.95f,0.10f,0.95f},
+                          {0.50f,0.42f,1.05f},{0.98f,0.72f,0.95f},{0.02f,0.96f,0.95f},{0.45f,0.88f,0.85f}};
+            int[] ic={0x66B388FF,0x66FF7A9E,0x59FF9E64,0x4DFFC24B,0x5912C2B4,0x407AD1F5};
+            for(int i=0;i<ig.length;i++){
+                p.setShader(new RadialGradient(ox+scrW*ig[i][0],oy+scrH*ig[i][1],scrW*ig[i][2],
+                    new int[]{ic[i],ic[i]&0x00FFFFFF},new float[]{0f,1f},Shader.TileMode.CLAMP));
+                c.drawRect(ox,oy,ox+w,oy+h,p);}
+            // setting sun + halo rings, upper right
+            float sunX=ox+scrW*0.82f,sunY=oy+scrH*0.16f;
+            p.setShader(new RadialGradient(sunX,sunY,scrW*0.55f,
+                new int[]{0x8CFFF3C4,0x40FFB37A,0x00FFB37A},new float[]{0f,0.35f,1f},Shader.TileMode.CLAMP));
+            c.drawCircle(sunX,sunY,scrW*0.55f,p);
+            p.setShader(null);p.setStyle(Paint.Style.STROKE);
+            for(int i=0;i<3;i++){p.setColor(0x2EFFFFFF);p.setStrokeWidth(dp(10-i*2));
+                c.drawCircle(sunX,sunY,scrW*(0.16f+i*0.09f),p);}
+            p.setStyle(Paint.Style.FILL);p.setColor(0xCCFFF8DC);
+            c.drawCircle(sunX,sunY,scrW*0.105f,p);
+            // dreamy horizon glow bands
+            for(int i=0;i<3;i++){
+                float by=oy+scrH*(0.58f+i*0.13f);
+                p.setShader(new LinearGradient(ox,by-dp(46),ox,by+dp(46),
+                    new int[]{0x00FFFFFF,i==0?0x40FFB3C7:(i==1?0x38FFD9A0:0x389FE8DD),0x00FFFFFF},
+                    new float[]{0f,0.5f,1f},Shader.TileMode.CLAMP));
+                c.drawRect(ox,by-dp(46),ox+w,by+dp(46),p);}
+            // tiny deterministic sparkles
+            p.setShader(null);
+            for(int i=0;i<70;i++){
+                float fx=((i*73)%100)/100f, fy=((i*37+13)%100)/100f;
+                float r=dp(1)+((i*7)%3)*dp(0.7f);
+                p.setColor(i%3==0?0x66FFFFFF:0x40FFF3C4);
+                c.drawCircle(ox+scrW*fx,oy+scrH*fy,r,p);
+                if(i%9==0){p.setStrokeWidth(dp(1));p.setStyle(Paint.Style.STROKE);
+                    float sx=ox+scrW*fx,sy=oy+scrH*fy,arm=dp(5);
+                    c.drawLine(sx-arm,sy,sx+arm,sy,p);c.drawLine(sx,sy-arm,sx,sy+arm,p);
+                    p.setStyle(Paint.Style.FILL);}}
+            // v17.27 reference: purple-pink-orange sunset, palm
+            // silhouettes and sea shimmer at the bottom.
+            float seaY=oy+scrH*0.80f;
+            p.setShader(new LinearGradient(ox,seaY,ox,oy+scrH,
+                new int[]{0x66FF9E7A,0x59C86DD7,0x6612A5B4},new float[]{0f,0.45f,1f},Shader.TileMode.CLAMP));
+            c.drawRect(ox,seaY,ox+w,oy+scrH,p);p.setShader(null);
+            p.setStyle(Paint.Style.STROKE);p.setStrokeCap(Paint.Cap.ROUND);
+            for(int i=0;i<26;i++){
+                float yy=seaY+dp(8)+i*(scrH*0.20f/26f);
+                float xx=ox+scrW*(((i*41)%70)/100f+0.05f);
+                float len=dp(18)+((i*13)%5)*dp(14);
+                p.setColor(i%3==0?0x59FFFFFF:(i%3==1?0x4DFFD9A0:0x409FE8DD));
+                p.setStrokeWidth(dp(2));
+                c.drawLine(xx,yy,Math.min(ox+w,xx+len),yy,p);}
+            // palm silhouettes (trunk curve + fronds), translucent plum
+            float[][] palms={{0.06f,1.02f,0.34f,1f},{0.94f,1.02f,0.40f,-1f},{0.86f,1.02f,0.26f,-1f}};
+            for(float[] pm:palms){
+                float bx=ox+scrW*pm[0],by=oy+scrH*pm[1],ph=scrH*pm[2],dir=pm[3];
+                float tx=bx+dir*scrW*0.07f,ty=by-ph;
+                p.setColor(0x4D4A2A5E);p.setStrokeWidth(dp(7));
+                Path trunk=new Path();trunk.moveTo(bx,by);
+                trunk.quadTo(bx+dir*scrW*0.01f,by-ph*0.55f,tx,ty);
+                c.drawPath(trunk,p);
+                p.setStrokeWidth(dp(4));
+                for(int f=0;f<7;f++){
+                    float ang=(float)Math.toRadians(-165+f*28);
+                    float ex=tx+(float)Math.cos(ang)*scrW*0.13f;
+                    float ey=ty+(float)Math.sin(ang)*scrH*0.055f+dp(18);
+                    Path fr=new Path();fr.moveTo(tx,ty);
+                    fr.quadTo(tx+(ex-tx)*0.55f,ty-dp(26),ex,ey);
+                    c.drawPath(fr,p);}}
+            p.setStyle(Paint.Style.FILL);
+            p.setShader(null); return;
+        }
+        if(whiteTheme()){
+            p.setShader(new LinearGradient(ox,oy,ox,oy+scrH,
+                new int[]{0xFFF4F4F1,0xFFF1F1EE,0xFFECECE8,0xFFE8E8E3},
+                new float[]{0f,0.4f,0.75f,1f},Shader.TileMode.CLAMP));
+            c.drawRect(ox,oy,ox+w,oy+h,p); p.setShader(null); return;
+        }
         if(clashAccent!=0){
             p.setShader(new LinearGradient(ox,oy,ox+scrW*0.35f,oy+scrH,
                 new int[]{mixC(accent(),0xFFFFFFFF,0.88f),mixC(accent(),0xFFFFFFFF,0.95f),
@@ -1738,10 +2455,15 @@ public class MainActivity extends Activity {
         }
     }
 
+
+    // v17.23 owner: 不要颜色晕染, 不要光线反射 - enlarged capsule
+    // is plain transparent glass (soft dark silhouette only).
+
     // Liquid tab pill: samples the backdrop scene aligned to its screen
     // position and magnifies it (lens), so the silk folds bend inside the
     // pill while it slides - the open-source backdrop+lens recipe in miniature.
     class LiquidPillView extends View{
+        float lift=0f; float velN=0f; // v17.10 velocity -1..1 shifts refraction/highlight
         Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
         // Cached shaders (owner: 丝滑流畅不掉帧): the slide invalidates
         // every frame, so onDraw must not allocate gradients or query
@@ -1750,76 +2472,157 @@ public class MainActivity extends Activity {
         LiquidPillView(){super(MainActivity.this);}
         protected void onDraw(Canvas c){
             float w=getWidth(),h=getHeight(); if(w<=0)return;
-            float rad=h/2f;
-            RectF rf=new RectF(1,1,w-1,h-1);
+            float rad=pixelTheme()?dp(3):h/2f; // v17.40 pixel pill arc matches square bar (was dp9 in dp4 bar = loose)
+            RectF rf=pixelTheme()?new RectF(0,0,w,h):new RectF(1,1,w-1,h-1);
             if(w!=shW||h!=shH||shAccent!=capColor(CAP_TAB)||shTrans!=capTrans(CAP_TAB)){
                 shW=w;shH=h;shAccent=capColor(CAP_TAB);shTrans=capTrans(CAP_TAB);
                 float of=capsuleOpacityFor(CAP_TAB); // selected tab capsule only; bar unchanged
                 // (no clipPath: hardware tessellation facets the rim)
                 // v15.9: near-opaque pill body (was 0x66-0x80):
                 // the sliding pill smeared tab labels through it.
-                bodySh=new LinearGradient(0,0,w,h,
-                    new int[]{scaleAlpha(0xE8FFFFFF,of),alphaC(mixC(capColor(CAP_TAB),0xFFFFFFFF,0.82f),(int)(0xD9*of)),scaleAlpha(0xE0FFFFFF,of)},null,Shader.TileMode.CLAMP);
+                bodySh=new LinearGradient(0,0,w,h,(darkTheme()||pixelTheme())
+                    ?new int[]{scaleAlpha(0xF21E3A34,of),alphaC(mixC(capColor(CAP_TAB),0xFF0B241C,0.45f),(int)(0xF2*of)),scaleAlpha(0xF2142E28,of)}
+                    :new int[]{scaleAlpha(0xE8FFFFFF,of),alphaC(mixC(capColor(CAP_TAB),0xFFFFFFFF,0.82f),(int)(0xD9*of)),scaleAlpha(0xE0FFFFFF,of)},null,Shader.TileMode.CLAMP); // v17.40 pixel: solid dark-green tile, not washed white
                 // clear-glass tint (linear only: radial facets into a
                 // polygon on the owner's GPU)
                 tintSh=new LinearGradient(0,0,0,h,
                     new int[]{0x59FFFFFF,0x14FFFFFF,0x33FFFFFF},
                     new float[]{0f,0.55f,1f},Shader.TileMode.CLAMP);
-                rimSh=new LinearGradient(0,0,w,h,
-                    new int[]{0xE6FFFFFF,0xB3FFFFFF,0x80FFFFFF,0xCCFFE9F5},
-                    new float[]{0f,0.35f,0.75f,1f},Shader.TileMode.CLAMP);
+                // v17.13 fine rim: bright only at top-left light source,
+                // fading to near-invisible at sides/bottom - no thick
+                // uniform white frame on the enlarged capsule.
+                rimSh=new LinearGradient(0,0,w*0.85f,h,
+                    new int[]{0xB8FFFFFF,0x59FFFFFF,0x1AFFFFFF,0x40FFF3F8},
+                    new float[]{0f,0.32f,0.72f,1f},Shader.TileMode.CLAMP);
                 hiSh=null;
             }
+            // v17.09: no offset shadow layers - they read as a second capsule behind the enlarged pill
             p.setStyle(Paint.Style.FILL);
             // v16.66: selected tab pill = liquid glass lens.
             boolean liquid=false;
             if(android.os.Build.VERSION.SDK_INT>=33){
                 float of=capsuleOpacityFor(CAP_TAB);
                 try{liquid=LiquidGlass.drawSurface(c,p,rf,rad,
-                    0xFFFFFFFF,mixC(capColor(CAP_TAB),0xFFFFFFFF,0.82f),
-                    0xFFFFFFFF,0.88f*of,false,false,1f,
-                    tintC(0.93f),tintC(0.84f),accent(),clash(),dp(1));}
+                    pixelTheme()?0xFF1E3A34:(darkTheme()?0xFF2A3448:0xFFFFFFFF),
+                    pixelTheme()?mixC(capColor(CAP_TAB),0xFF0B241C,0.45f):(darkTheme()?mixC(capColor(CAP_TAB),0xFF10141F,0.55f):mixC(capColor(CAP_TAB),0xFFFFFFFF,0.82f)),
+                    pixelTheme()?0xFF142E28:(darkTheme()?0xFF232B3D:0xFFFFFFFF),(pixelTheme()?0.97f:0.88f)*of*(1f-0.42f*lift),false,false,1f,
+                    pixelTheme()?0xFF16213F:tintC(0.93f),pixelTheme()?0xFF101A3A:tintC(0.84f),
+                    pixelTheme()?0xFF2456A6:accent(),pixelTheme()?0xFF5B3FA8:clash(),dp(1));}
                 catch(Throwable t){liquid=false;}
                 p.setColor(0xFFFFFFFF);p.setShader(null);
             }
             if(!liquid){
+            p.setAlpha((int)(255*(1f-0.42f*lift)));
             p.setShader(bodySh);
             c.drawRoundRect(rf,rad,rad,p);
             p.setShader(tintSh);
             c.drawRoundRect(rf,rad,rad,p);
+            p.setAlpha(255);
             }
             // v13.1 毛玻璃: grain + 顶部高光 on the tab capsule too
             if(hiSh==null)hiSh=new LinearGradient(0,0,0,h*0.5f,
                 new int[]{0x59FFFFFF,0x00FFFFFF},null,Shader.TileMode.CLAMP);
             if(!liquid){p.setShader(hiSh);
             c.drawRoundRect(rf,rad,rad,p);}
-            // rim light
+            // rim light (v17.14: skipped while lifted - lift rim replaces it)
+            if(lift<=0.01f){
             p.setStyle(Paint.Style.STROKE);
-            p.setStrokeWidth(Math.max(1.1f,dp(1)*1.2f));
+            p.setStrokeWidth(Math.max(0.7f,dp(1)*0.65f)); // v17.13 hairline
             p.setShader(rimSh);
             float sw=p.getStrokeWidth()/2;
             c.drawRoundRect(new RectF(rf.left+sw,rf.top+sw,rf.right-sw,rf.bottom-sw),rad,rad,p);
+            }
             p.setStyle(Paint.Style.FILL); p.setShader(null);
+            if(lift>0.01f){
+                // v17.14 owner: enlarged capsule grey/foggy, weird border,
+                // broken white line. Cause: near-opaque slate fill + white
+                // radial fog pools + stacked/clipped edge strokes (clip
+                // bands cut the rim into discontinuous segments). Now:
+                // body fades to transparent glass as it lifts, no fog,
+                // ONE continuous hairline rim drawn in a single stroke
+                // all the way round - vertical gradient only (bright top
+                // arc, softer sides, faint blue bottom arc) so alpha
+                // never drops out and the line never breaks.
+                float u=dp(1);
+                p.setStyle(Paint.Style.FILL);
+                // v17.15 owner: transparent glass + reflection light.
+                // Clear diagonal specular band sweeping across the
+                // capsule (shifts with drag velocity), bright core
+                // feathered to fully transparent - reflection, not fog.
+                // v17.17 real-time reflection: light position/intensity/
+                // angle recomputed every frame from drag position
+                // (centre across the bar) + velocity, so the reflection
+                // slides and tilts live as the capsule moves - no white
+                // line, only soft filled light.
+                // v17.18 owner: 光线反射要自然，要真实，实时渲染。
+                // Physical model, recomputed every frame: ONE fixed
+                // light source above-left of the bar; as the glass
+                // capsule slides under it, the specular reflection
+                // travels across the surface opposite the motion
+                // (mirror geometry), strongest where the curved top
+                // faces the light and falling off smoothly (gaussian
+                // profile, no hard band edges). Velocity barely
+                // matters in reality, so it only nudges intensity.
+                // Layers, all soft fills (no white line/stroke):
+                //  1 broad ambient sheen, 2 tight specular lobe,
+                //  3 top-curvature highlight, 4 faint bottom bounce
+                //  tinted by the theme, 5 fresnel edge glow.
+                // v17.23: no colour bleed / no reflection
+                // soft dark silhouette only, defines transparent glass
+                p.setStyle(Paint.Style.STROKE);p.setShader(null);
+                p.setColor(darkTheme()?Color.argb((int)(lift*0x26),0,0,0):Color.argb((int)(lift*0x40),90,70,85));
+                p.setStrokeWidth(Math.max(0.9f,u*0.9f));
+                float in0=p.getStrokeWidth()/2;
+                c.drawRoundRect(new RectF(rf.left+in0,rf.top+in0,rf.right-in0,rf.bottom-in0),rad,rad,p);
+                p.setStyle(Paint.Style.FILL);p.setShader(null);p.setColor(0xFFFFFFFF);
+            }
+            if(pixelTheme()||cartoonTheme()){
+                p.setStyle(Paint.Style.STROKE);p.setShader(null);
+                p.setStrokeWidth(dp(pixelTheme()?2f:1.8f));
+                p.setColor(pixelTheme()?0xFF39D98A:0xFF20242B); // v17.40 defined pixel edge
+                float inset=p.getStrokeWidth()/2f;
+                c.drawRoundRect(new RectF(rf.left+inset,rf.top+inset,rf.right-inset,rf.bottom-inset),rad,rad,p);
+                p.setStyle(Paint.Style.FILL);p.setColor(0xFFFFFFFF);
+            }
         }
     }
 
-
-
-
-    // Liquid segmented control: a coloured glass pill slides under the labels
-    // exactly like the bottom tab pill (stretch mid-flight, squash on arrival,
-    // jelly overshoot), instead of the selected button swapping instantly -
-    // that instant swap + whole-card rebuild was the visible flash up top.
+    // Liquid segmented control pill; query segment enlarged
+    // capsule matches bottom bar exactly (v17.23).
     class SegPillView extends View{
         int color=accent(); int group=CAP_SEL; Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
-        // Cached shaders: gloss/rim depend only on size; the fill is
-        // rebuilt only when the blended colour actually changes, so a
-        // 60fps slide allocates ~nothing per frame (不掉帧).
+        float lift=0f; float velN=0f; boolean noWhiteRim=false; boolean conformTrack=false; // v17.25 query pill arc concentric with track
         Shader fillSh,glossSh,rimSh,hiSh; float shW=0,shH=0; int shColor=0; float shTrans=-1f;
         SegPillView(){super(MainActivity.this);}
         protected void onDraw(Canvas c){
             float w=getWidth(),h=getHeight(); if(w<=0||h<=0)return;
-            float rad=h/2f; RectF rf=new RectF(1,1,w-1,h-1);
+            float rad=pixelTheme()?dp(8):h/2f; RectF rf=new RectF(1,1,w-1,h-1);
+            // v17.25 (owner: 放大胶囊边框弧度要符合栏的边框弧度):
+            // track is glassSoft(18).asCard() = 23dp corner radius.
+            // At rest the pill sits ~5dp inside it, so its arc is the
+            // concentric inner arc 23-5=18dp; enlarged it overflows
+            // the track, so its arc is 23dp+overflow - same centre,
+            // parallel arcs. View scaleX/scaleY would stretch a
+            // circular radius into a tall ellipse (the screenshot's
+            // bulging round ends), so pre-compensate: draw with
+            // elliptical radii R/scaleX, R/scaleY and the on-screen
+            // arc is a true circle of radius R matching the track.
+            float radX=rad,radY=rad;
+            if(conformTrack){
+                float sx=Math.max(0.5f,getScaleX()),sy=Math.max(0.5f,getScaleY());
+                float trackR=dp(23);
+                float parentH=(getParent() instanceof View)?((View)getParent()).getHeight():h;
+                float centreY=getTop()+h/2f;
+                float overTop=Math.max(0f,h*sy/2f-centreY);
+                float overBot=Math.max(0f,centreY+h*sy/2f-parentH);
+                float over=(overTop+overBot)/2f;
+                float rRest=Math.max(dp(12),trackR-dp(5));
+                float rLift=trackR+over;
+                float R=rRest+(rLift-rRest)*Math.max(0f,Math.min(1f,lift));
+                radX=Math.min(w/2f,R/sx);
+                radY=Math.min(h/2f,R/sy);
+                if(pixelTheme()){radX=Math.min(radX,dp(8));radY=Math.min(radY,dp(8));}
+            }
             if(w!=shW||h!=shH){shW=w;shH=h;shColor=0;
                 glossSh=new LinearGradient(0,0,w*0.4f,h,
                     new int[]{0x14FFFFFF,0x08FFFFFF,0x00FFFFFF},new float[]{0f,0.5f,1f},Shader.TileMode.CLAMP);
@@ -1834,81 +2637,278 @@ public class MainActivity extends Activity {
                         scaleAlpha(blendCol(0xFF000000|rgb,0xFF000000,0.18f),of)},null,Shader.TileMode.CLAMP);
             }
             p.setStyle(Paint.Style.FILL);
-            // v16.66: segment pill = liquid glass (vivid colour).
             boolean liquid=false;
             if(android.os.Build.VERSION.SDK_INT>=33){
                 int rgb2=color&0x00FFFFFF;
-                try{liquid=LiquidGlass.drawSurface(c,p,rf,rad,
+                try{liquid=conformTrack
+                    ?LiquidGlass.drawSurfaceXY(c,p,rf,radX,radY,
                     mixC(0xFF000000|rgb2,0xFFFFFFFF,0.08f),0xFF000000|rgb2,
                     blendCol(0xFF000000|rgb2,0xFF000000,0.18f),
-                    capsuleOpacityFor(group),false,false,1f,
+                    capsuleOpacityFor(group)*(1f-0.42f*lift),
+                    tintC(0.93f),tintC(0.84f),accent(),clash(),dp(1))
+                    :LiquidGlass.drawSurface(c,p,rf,rad,
+                    mixC(0xFF000000|rgb2,0xFFFFFFFF,0.08f),0xFF000000|rgb2,
+                    blendCol(0xFF000000|rgb2,0xFF000000,0.18f),
+                    capsuleOpacityFor(group)*(1f-0.42f*lift),false,false,1f,
                     tintC(0.93f),tintC(0.84f),accent(),clash(),dp(1));}
                 catch(Throwable t){liquid=false;}
                 p.setColor(0xFFFFFFFF);p.setShader(null);
             }
             if(!liquid){
+            p.setAlpha((int)(255*(1f-0.42f*lift)));
             p.setShader(fillSh);
-            c.drawRoundRect(rf,rad,rad,p);
+            c.drawRoundRect(rf,radX,radY,p);
             p.setShader(glossSh);
-            c.drawRoundRect(rf,rad,rad,p);
+            c.drawRoundRect(rf,radX,radY,p);
+            p.setAlpha(255);
             }
-            // v13.1 毛玻璃: grain + 顶部高光 on segment capsule
             if(hiSh==null)hiSh=new LinearGradient(0,0,0,h*0.5f,
                 new int[]{0x1FFFFFFF,0x00FFFFFF},null,Shader.TileMode.CLAMP);
             if(!liquid){p.setShader(hiSh);
-            c.drawRoundRect(rf,rad,rad,p);}
+            c.drawRoundRect(rf,radX,radY,p);}
+            if(!noWhiteRim&&lift<=0.01f&&!pixelTheme()&&!cartoonTheme()){ // v17.39 single border
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeWidth(Math.max(1.1f,dp(1)*1.15f));
             p.setShader(rimSh);
             float sw=p.getStrokeWidth()/2;
-            c.drawRoundRect(new RectF(rf.left+sw,rf.top+sw,rf.right-sw,rf.bottom-sw),rad,rad,p);
+            c.drawRoundRect(new RectF(rf.left+sw,rf.top+sw,rf.right-sw,rf.bottom-sw),radX,radY,p);
+            }
             p.setStyle(Paint.Style.FILL); p.setShader(null);
+            if(lift>0.01f){
+                // v17.23: identical to bottom bar - plain transparent
+                // glass, no colour bleed / no reflection
+                p.setStyle(Paint.Style.STROKE);p.setShader(null);
+                p.setColor(darkTheme()?Color.argb((int)(lift*0x26),0,0,0):Color.argb((int)(lift*0x40),90,70,85));
+                p.setStrokeWidth(Math.max(0.9f,dp(1)*0.9f));
+                float in0=p.getStrokeWidth()/2;
+                c.drawRoundRect(new RectF(rf.left+in0,rf.top+in0,rf.right-in0,rf.bottom-in0),
+                    Math.max(0f,radX-in0),Math.max(0f,radY-in0),p);
+                p.setStyle(Paint.Style.FILL);p.setShader(null);p.setColor(0xFFFFFFFF);
+            }
+            if(pixelTheme()||cartoonTheme()){
+                p.setStyle(Paint.Style.STROKE);p.setShader(null);
+                p.setStrokeWidth(dp(pixelTheme()?2f:1.8f));
+                p.setColor(pixelTheme()?0xFF07101F:0xFF20242B);
+                float inset=p.getStrokeWidth()/2f;
+                c.drawRoundRect(new RectF(rf.left+inset,rf.top+inset,rf.right-inset,rf.bottom-inset),
+                    Math.max(0f,radX-inset),Math.max(0f,radY-inset),p);
+                p.setStyle(Paint.Style.FILL);p.setColor(0xFFFFFFFF);
+            }
+        }
+    }
+    // v17.37 (owner: 加号正中间): text glyph centring depends on
+    // font metrics (fullwidth ＋ sat off-centre). Draw the plus as
+    // two bars centred exactly in the visible button rect.
+    class FabButton extends Button{
+        FabButton(){super(MainActivity.this);}
+        protected void onDraw(Canvas c){
+            super.onDraw(c);
+            // v17.40: snap centre/thickness to whole pixels - fractional
+            // bar edges anti-alias unevenly and the plus reads crooked
+            // (歪), worst on the square pixel button. Pixel theme gets
+            // square-ended chunky arms matching the tile UI.
+            float cx=Math.round(getWidth()/2f),cy=Math.round(getHeight()/2f);
+            float th=Math.max(2f,Math.round(dp(pixelTheme()?4.5f:3.5f)));
+            if(((int)th)%2!=0)th+=1f;
+            float arm=Math.round(dp(pixelTheme()?11f:10.5f));
+            float rr=pixelTheme()?0f:th/2f;
+            Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
+            p.setColor(fabPlusColor());
+            c.drawRoundRect(new RectF(cx-arm,cy-th/2f,cx+arm,cy+th/2f),rr,rr,p);
+            c.drawRoundRect(new RectF(cx-th/2f,cy-arm,cx+th/2f,cy+arm),rr,rr,p);
         }
     }
     class SegState{
         SegPillView pill; TextView[] tvs; int sel; int[] colors; int[] groups; boolean placed=false; ValueAnimator anim;
+        FrameLayout box; java.util.function.IntConsumer onPick; boolean dragGlass=false;
+        boolean segDragging=false,segPhysOn=false; int segHover=-1; float segPhysX=0,segPhysV=0,segTarget=0,segDownX=0; long segDownAt=0,segPhysLastAt=0; Runnable segPhysRun;
     }
     // v14.5: each segment slot names its capsule group （选中/支出/
     // 收入...), so every slot is separately tunable in 界面颜色.
     FrameLayout makeSegment(String[] names,int sel,int[] groups,java.util.function.IntConsumer onPick){
+        return makeSegment(names,sel,groups,onPick,false);
+    }
+    FrameLayout makeSegment(String[] names,int sel,int[] groups,java.util.function.IntConsumer onPick,boolean dragGlass){
         int[] colors=new int[groups.length];
         for(int i=0;i<groups.length;i++)colors[i]=capColor(groups[i]);
-        final SegState st=new SegState(); st.sel=sel; st.colors=colors; st.groups=groups;
+        final SegState st=new SegState(); st.sel=sel; st.colors=colors; st.groups=groups; st.onPick=onPick; st.dragGlass=dragGlass;
         FrameLayout box=new FrameLayout(this);
         box.setBackground(glassSoft(18).asCard());
-        st.pill=new SegPillView(); st.pill.color=colors[sel]; st.pill.group=groups[sel];
+        st.pill=new SegPillView(); st.pill.color=colors[sel]; st.pill.group=groups[sel]; st.pill.noWhiteRim=dragGlass; st.pill.conformTrack=dragGlass; st.box=box;
+        if(dragGlass){box.setClipChildren(false);box.setClipToPadding(false);st.pill.setTranslationZ(dp(10));}
         FrameLayout.LayoutParams pp=new FrameLayout.LayoutParams(dp(60),dp(40));
-        pp.topMargin=dp(5); pp.leftMargin=0; box.addView(st.pill,pp);
-        LinearLayout row=new LinearLayout(this); row.setPadding(dp(3),dp(3),dp(3),dp(3));
+        pp.topMargin=dp(5); pp.leftMargin=0; box.addView(st.pill,pp); // v17.39 fixed 50dp track, pill 40dp, 5dp top/bottom all themes
+        LinearLayout row=new LinearLayout(this); row.setPadding(dp(3),dp(3),dp(3+capReserveR()),dp(3));
+        // v17.24: pill translationZ (for overflow) put it above labels,
+        // covering 全部/支出/收入 text. Labels row sits above pill.
+        if(dragGlass){row.setClipChildren(false);row.setClipToPadding(false);row.setTranslationZ(dp(20));}
         st.tvs=new TextView[names.length];
         for(int i=0;i<names.length;i++){final int idx=i;
             TextView t=tv(names[i],14,i==sel?capTextColor(groups[i]):SUB,true);
-            t.setGravity(Gravity.CENTER); t.setSingleLine(true);
-            t.setPadding(0,dp(11),0,dp(11));
+            t.setGravity(Gravity.CENTER); t.setSingleLine(true); t.setIncludeFontPadding(false);
+            t.setPadding(0,0,0,0); // v17.39 fixed-height label, gravity centres text
             // No pressAnim on segment labels: squashing the label while
             // the pill slides deformed the text (owner video). Refill
             // runs BEFORE the slide starts so the heavy list/chip rebuild
             // lands in the tap frame instead of stalling the pill's
             // first animation frame (the visible 卡顿一下).
+            if(dragGlass){
+                // v17.19: press-and-drag like bottom bar, no long-press
+                t.setOnTouchListener((v,e)->{segDragTouch(st,idx,e);return true;});
+            }else{
             t.setOnClickListener(v->{ if(st.sel!=idx){ hapticTick(); int old=st.sel; st.sel=idx;
                 onPick.accept(idx); slideSegment(st,old,idx);} });
+            }
             st.tvs[i]=t;
-            LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(0,-2,1);
+            LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(0,-1,1);
             bp.setMargins(dp(2),dp(2),dp(2),dp(2)); row.addView(t,bp);
         }
-        box.addView(row,new FrameLayout.LayoutParams(-1,-2));
+        box.addView(row,new FrameLayout.LayoutParams(-1,dp(50))); // v17.39 track height fixed, not font-dependent
         box.post(()->placeSegment(st,false));
         return box;
+    }
+
+    // v17.19 query 全部/支出/收入: same effect as bottom bar -
+    // press (no long-press) and drag, elastic enlarged transparent
+    // glass capsule overflowing the segment box, real-time
+    // reflection, no white line, inertia fling on release.
+    void invalidateAncestors(View v){for(View a=v;a!=null;a=a.getParent()instanceof View?(View)a.getParent():null)a.invalidate();}
+    float segCenter(SegState st,int i){View t=st.tvs[i];return t.getLeft()+t.getWidth()/2f;}
+    int segSlot(SegState st,float center){
+        int best=0;float bd=1e9f;
+        for(int i=0;i<st.tvs.length;i++){float d=Math.abs(segCenter(st,i)-center);if(d<bd){bd=d;best=i;}}
+        return best;
+    }
+    void segHoverPaint(SegState st,int hover){
+        for(int i=0;i<st.tvs.length;i++){
+            st.tvs[i].setTextColor(i==hover?capTextColor(st.groups[i]):SUB);
+            st.tvs[i].setPivotX(st.tvs[i].getWidth()/2f);
+            st.tvs[i].setPivotY(st.tvs[i].getHeight()/2f);
+            float sc=i==hover?1.10f:1f;
+            st.tvs[i].animate().cancel();
+            st.tvs[i].animate().scaleX(sc).scaleY(sc).setDuration(160)
+                .setInterpolator(new OvershootInterpolator(1.6f)).start();}
+    }
+    void segDragTouch(SegState st,int idx,MotionEvent e){
+        View cell=st.tvs[idx];
+        float boxX=cell.getLeft()+e.getX();
+        switch(e.getActionMasked()){
+        case MotionEvent.ACTION_DOWN:{
+            if(cell.getParent()!=null)cell.getParent().requestDisallowInterceptTouchEvent(true);
+            st.segDownX=boxX;st.segDownAt=android.os.SystemClock.uptimeMillis();
+            st.segDragging=true;st.segHover=idx;
+            if(st.anim!=null)st.anim.cancel();
+            st.pill.animate().cancel();
+            st.pill.setPivotX(st.pill.getWidth()/2f);st.pill.setPivotY(st.pill.getHeight()/2f);
+            st.pill.setLayerType(View.LAYER_TYPE_NONE,null); // no hardware ghost
+            final SegPillView lp=st.pill;
+            ValueAnimator la=ValueAnimator.ofFloat(lp.lift,1f);
+            la.setDuration(200);la.setInterpolator(new DecelerateInterpolator(1.6f));
+            la.addUpdateListener(an->{lp.lift=(Float)an.getAnimatedValue();lp.invalidate();
+                if(st.box!=null)invalidateAncestors(st.box);});
+            la.start();
+            st.segPhysX=st.pill.getTranslationX()+st.pill.getWidth()/2f;st.segPhysV=0;
+            st.segTarget=Math.max(segCenter(st,0),Math.min(segCenter(st,st.tvs.length-1),boxX));
+            st.segPhysLastAt=android.os.SystemClock.uptimeMillis();
+            st.pill.animate().scaleX(1.22f).scaleY(1.74f).setDuration(230)
+                .setInterpolator(new OvershootInterpolator(1.6f))
+                .setUpdateListener(an->lp.invalidate()).start();
+            startSegPhysics(st);
+            segHoverPaint(st,idx);
+            break;}
+        case MotionEvent.ACTION_MOVE:{
+            if(st.segDragging)
+                st.segTarget=Math.max(segCenter(st,0),Math.min(segCenter(st,st.tvs.length-1),boxX));
+            break;}
+        case MotionEvent.ACTION_UP:case MotionEvent.ACTION_CANCEL:{
+            boolean wasDrag=st.segDragging;st.segDragging=false;
+            final SegPillView lp=st.pill;
+            ValueAnimator la=ValueAnimator.ofFloat(lp.lift,0f);
+            la.setDuration(260);la.setInterpolator(new DecelerateInterpolator(1.6f));
+            la.addUpdateListener(an->{lp.lift=(Float)an.getAnimatedValue();lp.invalidate();
+                if(st.box!=null)invalidateAncestors(st.box);});
+            la.start();
+            for(TextView t:st.tvs)t.animate().scaleX(1f).scaleY(1f).setDuration(180).start();
+            stopSegPhysics(st);
+            int target=st.sel;
+            if(wasDrag&&e.getActionMasked()==MotionEvent.ACTION_UP){
+                float proj=st.segPhysX+st.segPhysV*0.16f; // inertia fling
+                target=segSlot(st,proj);
+                if(android.os.SystemClock.uptimeMillis()-st.segDownAt<180&&Math.abs(boxX-st.segDownX)<dp(10))target=idx;
+            }
+            if(target!=st.sel){hapticTick();int old=st.sel;st.sel=target;
+                if(st.onPick!=null)st.onPick.accept(target);
+                slideSegment(st,old,target);}
+            else slideSegment(st,st.sel,st.sel);
+            break;}
+        }
+    }
+    void startSegPhysics(final SegState st){
+        if(st.segPhysOn)return;st.segPhysOn=true;st.segPhysLastAt=android.os.SystemClock.uptimeMillis();
+        st.segPhysRun=new Runnable(){public void run(){
+            if(!st.segPhysOn)return;
+            long now=android.os.SystemClock.uptimeMillis();
+            float dt=Math.min(0.032f,Math.max(0.001f,(now-st.segPhysLastAt)/1000f));st.segPhysLastAt=now;
+            float k=260f,c=2f*0.62f*(float)Math.sqrt(k); // elastic, same as tab bar
+            float a=k*(st.segTarget-st.segPhysX)-c*st.segPhysV;
+            st.segPhysV+=a*dt;st.segPhysX+=st.segPhysV*dt;
+            float minC=segCenter(st,0),maxC=segCenter(st,st.tvs.length-1);
+            if(st.segPhysX<minC){st.segPhysX=minC;st.segPhysV*=-0.35f;}
+            if(st.segPhysX>maxC){st.segPhysX=maxC;st.segPhysV*=-0.35f;}
+            st.pill.setTranslationX(st.segPhysX-st.pill.getWidth()/2f);
+            float speed=Math.abs(st.segPhysV);
+            float stretch=Math.min(0.34f,speed/Math.max(1f,dp(2600)));
+            float lag=Math.min(0.10f,Math.abs(st.segTarget-st.segPhysX)/Math.max(1f,dp(900)));
+            st.pill.setScaleX(1.22f+stretch+lag);
+            st.pill.setScaleY(1.74f-stretch*0.55f-lag*0.4f);
+            st.pill.setRotation(Math.max(-2.2f,Math.min(2.2f,st.segPhysV/Math.max(1f,dp(900)))));
+            st.pill.velN=Math.max(-1f,Math.min(1f,st.segPhysV/Math.max(1f,dp(1400))));
+            // v17.21 colour rendered live from exact position:
+            // piecewise blend between neighbouring slot centres
+            // (全部蓝 -> 支出红 -> 收入绿), recomputed every frame,
+            // labels blend by distance too - no jump on release.
+            int slot=segSlot(st,st.segPhysX);
+            float x=st.segPhysX;
+            int lo=0; while(lo<st.tvs.length-2&&x>segCenter(st,lo+1))lo++;
+            float span=segCenter(st,lo+1)-segCenter(st,lo);
+            float cf=span>0?Math.max(0f,Math.min(1f,(x-segCenter(st,lo))/span)):0f;
+            st.pill.color=blendCol(st.colors[lo],st.colors[lo+1],cf);
+            st.pill.group=st.groups[cf<0.5f?lo:lo+1];
+            for(int i=0;i<st.tvs.length;i++){
+                float d=Math.abs(x-segCenter(st,i))/Math.max(1f,span);
+                float wgt=Math.max(0f,1f-d);
+                st.tvs[i].setTextColor(blendCol(SUB,capTextColor(st.groups[i]),wgt));}
+            st.pill.invalidate();
+            if(st.box!=null)invalidateAncestors(st.box);
+            if(slot!=st.segHover){st.segHover=slot;hapticTick();segHoverPaint(st,slot);}
+            dragHandler.postDelayed(this,16);
+        }};
+        dragHandler.post(st.segPhysRun);
+    }
+    void stopSegPhysics(SegState st){
+        st.segPhysOn=false;
+        if(st.segPhysRun!=null)dragHandler.removeCallbacks(st.segPhysRun);
+        st.pill.animate().rotation(0f).setDuration(200).start();
+        st.pill.velN=0f;
     }
     void placeSegment(SegState st,boolean animate){
         if(st.tvs==null||st.sel>=st.tvs.length)return;
         View t=st.tvs[st.sel]; if(t.getWidth()<=0){t.post(()->placeSegment(st,animate));return;}
         FrameLayout.LayoutParams lp=(FrameLayout.LayoutParams)st.pill.getLayoutParams();
         int w=Math.max(dp(30),t.getWidth()-dp(4));
+        // v17.35 (owner: 卡通全部/支出/收入胶囊上下间隔一致):
+        // fixed 5dp top margin assumed a 50dp track, but the track
+        // height follows label text metrics, so the bottom gap grew.
+        // Centre the pill in the VISIBLE track (height minus the
+        // cartoon shadow reserve) once laid out: equal top/bottom.
+        if(st.box!=null&&st.box.getHeight()>0){ // v17.39 all themes
+            int top=Math.round((st.box.getHeight()-lp.height)/2f);
+            if(lp.topMargin!=top){lp.topMargin=top; st.pill.setLayoutParams(lp);}
+        }
         if(lp.width!=w){lp.width=w; st.pill.setLayoutParams(lp);}
         float targetX=t.getLeft()+dp(2);
         if(!animate||!st.placed){st.pill.animate().cancel();
-            st.pill.setTranslationX(targetX);st.pill.setScaleX(1f);st.pill.setScaleY(1f);st.placed=true;return;}
+            st.pill.setTranslationX(targetX);st.pill.setScaleX(1f);st.pill.setScaleY(1f);st.pill.setRotation(0f);st.placed=true;return;} // v17.40 never rest tilted
     }
     void slideSegment(final SegState st,int old,int idx){
         View t=st.tvs[idx]; if(t.getWidth()<=0){placeSegment(st,false);return;}
@@ -1917,6 +2917,7 @@ public class MainActivity extends Activity {
         final float fromX=st.pill.getTranslationX(), toX=t.getLeft()+dp(2);
         final int fromW=lp.width;
         final int fromColor=st.pill.color, toColor=st.colors[idx];
+        final float fromSX=st.pill.getScaleX(), fromSY=st.pill.getScaleY(), fromRot=st.pill.getRotation(); // v17.19 settle scale; v17.40 settle tilt in-slide
         st.pill.group=st.groups[idx];
         float dist=Math.abs(toX-fromX);
         // iOS liquid-glass capsule (owner 2026-12-26: 胶囊切换要有
@@ -1928,7 +2929,8 @@ public class MainActivity extends Activity {
         // in the overshoot it compresses to ~0.96x / 1.025 tall, then
         // relaxes. (The old 1.30x/0.90 jelly was夸张; v11.2's 1.05x
         // hint was too stiff to feel.) Longer hops deform a bit more.
-        final float amp=0.075f+Math.min(0.045f,dist/Math.max(1f,t.getWidth())*0.025f);
+        final float amp=st.dragGlass?0.07f+Math.min(0.04f,dist/Math.max(1f,t.getWidth())*0.02f)
+            :0.075f+Math.min(0.045f,dist/Math.max(1f,t.getWidth())*0.025f); // v17.23 drag segment = bottom-bar settle
         final float minX=st.tvs[0].getLeft()+dp(2);
         final float maxX=st.tvs[st.tvs.length-1].getLeft()+dp(2);
         // Cancel the previous slide animator itself: pill.animate().cancel()
@@ -1939,10 +2941,10 @@ public class MainActivity extends Activity {
         st.pill.setPivotX(fromW/2f); st.pill.setPivotY(st.pill.getHeight()/2f);
         ValueAnimator slide=ValueAnimator.ofFloat(0f,1f);
         st.anim=slide;
-        slide.setDuration(430);
-        final IosSpring spring=new IosSpring(0.72f,11f);
+        slide.setDuration(st.dragGlass?520:430);
+        final IosSpring spring=st.dragGlass?new IosSpring(0.62f,12.5f):new IosSpring(0.72f,11f);
         slide.setInterpolator(spring);
-        st.pill.setLayerType(View.LAYER_TYPE_HARDWARE,null);
+        st.pill.setLayerType(st.dragGlass?View.LAYER_TYPE_NONE:View.LAYER_TYPE_HARDWARE,null); // v17.23 no ghost, same as bottom
         slide.addUpdateListener(an->{
             float f=(Float)an.getAnimatedValue();
             float vn=Math.max(-0.1f,Math.min(1f,springVel(spring,an.getAnimatedFraction())/5f));
@@ -1953,8 +2955,10 @@ public class MainActivity extends Activity {
             float x=fromX+(toX-fromX)*f;
             st.pill.setTranslationX(Math.max(minX,Math.min(maxX,x)));
             float wScale=fromW>0?(fromW+(w-fromW)*Math.min(1f,f))/fromW:1f;
-            st.pill.setScaleX(wScale*(1f+amp*vn-1.1f*over));
-            st.pill.setScaleY(1f-0.55f*amp*vn+0.65f*over);
+            float blend=Math.min(1f,Math.max(0f,f)*1.6f);
+            st.pill.setScaleX(fromSX+(wScale*(1f+amp*vn-1.1f*over)-fromSX)*blend);
+            st.pill.setScaleY(fromSY+((1f-0.55f*amp*vn+0.65f*over)-fromSY)*blend);
+            st.pill.setRotation(fromRot*(1f-Math.min(1f,Math.max(0f,f))));
             st.pill.color=blendCol(fromColor,toColor,Math.min(1f,f));
             // Label colours settle in the first ~45% of travel: blending
             // over the whole slide left half-white text on light glass
@@ -1964,7 +2968,7 @@ public class MainActivity extends Activity {
                 if(i==idx)st.tvs[i].setTextColor(blendCol(SUB,capTextColor(st.groups[idx]),cf));
                 else if(i==old)st.tvs[i].setTextColor(blendCol(capTextColor(st.groups[old]),SUB,cf));
             }
-            st.pill.invalidate();
+            st.pill.invalidate(); if(st.box!=null)invalidateAncestors(st.box);
         });
         slide.addListener(new AnimatorListenerAdapter(){
             public void onAnimationEnd(Animator an){
@@ -1973,7 +2977,7 @@ public class MainActivity extends Activity {
                 st.pill.setTranslationX(toX); st.pill.color=toColor;
                 FrameLayout.LayoutParams l2=(FrameLayout.LayoutParams)st.pill.getLayoutParams();
                 if(l2.width!=w){l2.width=w; st.pill.setLayoutParams(l2);}
-                st.pill.setScaleX(1f); st.pill.setScaleY(1f);
+                st.pill.setScaleX(1f); st.pill.setScaleY(1f); st.pill.setRotation(0f);
                 st.pill.setPivotX(w/2f);
                 st.pill.setLayerType(View.LAYER_TYPE_NONE,null);
                 for(int i=0;i<st.tvs.length;i++)
@@ -2056,7 +3060,8 @@ public class MainActivity extends Activity {
         // v16.6 feathered shadow was clipped by the button bounds
         // into a pink rectangular plate). Clean flat capsule, label
         // centred, colour + hairline rim only.
-        b.setPadding(dp(10),0,dp(10),0);
+        b.setIncludeFontPadding(false);
+        b.setPadding(dp(10),0,dp(10+capReserveR()),dp(capReserveB())); // v17.34
         int g=kind==1?CAP_SAVE:(kind==2||kind==3)?CAP_DELETE
             :kind==4?CAP_SYNC:kind==5?CAP_CLOSE:CAP_CANCEL;
         b.setBackground(capGlass(g,60));
@@ -2237,9 +3242,19 @@ public class MainActivity extends Activity {
         // tintA, scatter rim stroke and LiquidGlass edgeScale=1
         // are item-for-item the 流水卡 parameters, not the
         // near-opaque glassDialog(34) dialog surface.
-        w.setBackgroundDrawable(dlg.flowCardBody
+        // v17.44: California easter uses near-opaque dialog glass
+        // (rowGrad alpha 0xAA let page ¥ amounts read through and
+        // washed the edge out) + refined single hairline border.
+        GlassDrawable dlgBg=(dlg.flowCardBody&&iosTheme())
+            ?glassDialog(24).asCard().asFineCalBorder()
+            :dlg.flowCardBody
             ?glass(24).asCard().asRowGrad()
-            :glassDialog(34).asCard());
+            :glassDialog(34).asCard();
+        // v17.33: pixel dialog = one clean square border. The offset
+        // shadow slab inside the window bounds read as a second,
+        // misaligned frame around the picker window.
+        if(pixelTheme())dlgBg.asFlatShadow();
+        w.setBackgroundDrawable(dlgBg);
         // Stacked dialog (edit/confirm over detail): deepen the
         // dim so the lower dialog is fully covered visually.
         if(!openDialogs.contains(dlg)){
@@ -2282,7 +3297,7 @@ public class MainActivity extends Activity {
         // translation 0, no forced hardware layer.
         // v16.73: 流水卡 elevation=0 (no cast shadow at rest);
         // match it - no dialog window shadow either.
-        if(dlg.flowCardBody)decor.setElevation(0);
+        if(dlg.flowCardBody||pixelTheme())decor.setElevation(0); // v17.33 no cast shadow past pixel border
         decor.setAlpha(0f);decor.setScaleX(0.96f);decor.setScaleY(0.96f);
         decor.setTranslationX(0f);decor.setTranslationY(0f);
         decor.setLayerType(View.LAYER_TYPE_NONE,null);
@@ -2345,7 +3360,7 @@ public class MainActivity extends Activity {
         // v16.24 (owner 2026-12-26): 文案必须一行 - single line,
         // size fitted by measured text width against the dialog
         // content width so App never wraps to a second line.
-        TextView msg=tv("这是张子淳和Muse一起做的记账App",16,0xFF3A3A3C,false);
+        TextView msg=tv("这是张子淳和Muse一起做的记账App",16,darkTheme()?Color.WHITE:0xFF3A3A3C,false); // v17.46 night+pixel easter sentence white
         msg.setGravity(Gravity.CENTER);msg.setSingleLine(true);
         msg.setLineSpacing(0,1.4f);
         int msgAvail=Math.min(dp(320),
@@ -2355,7 +3370,7 @@ public class MainActivity extends Activity {
                 "这是张子淳和Muse一起做的记账App")>msgAvail){
             msgSize-=0.5f;msg.setTextSize(msgSize);}
         msg.setPadding(dp(4),dp(10),dp(4),0);box.addView(msg);
-        TextView sub=tv("v16.95 · 每一笔，都算数",12,SUB,false);
+        TextView sub=tv("v17.48 · 每一笔，都算数",12,pixelTheme()?Color.WHITE:SUB,false); // v17.40 pixel easter small text white
         sub.setGravity(Gravity.CENTER);sub.setPadding(0,dp(14),0,0);box.addView(sub);
         GlassDialog dlg=new GlassDialog(this);
         // v16.67: body = generic liquid-glass dialog surface
@@ -2423,7 +3438,7 @@ public class MainActivity extends Activity {
             b.setStateListAnimator(null);
             b.setMinWidth(0);b.setMinimumWidth(0);
             b.setMinHeight(0);b.setMinimumHeight(0);
-            b.setPadding(dp(10),0,dp(10),0);
+            b.setIncludeFontPadding(false);b.setPadding(dp(10),0,dp(10+capReserveR()),dp(capReserveB())); // v17.34
             b.setGravity(Gravity.CENTER);
             b.setTypeface(Typeface.DEFAULT_BOLD);pressAnim(b);}
         cancel.setBackground(capGlass(CAP_CANCEL,60));
@@ -2451,6 +3466,15 @@ public class MainActivity extends Activity {
     // cells like the expense calendar, and iOS-style scroll wheels for time.
     void showGlassDialog(LinearLayout box,Runnable onConfirm){
         Button cancel=pillButton("取消",0),ok=pillButton("确定",1);
+        if(pixelTheme()&&capColorStored[CAP_SAVE]==0){
+            // v17.32: neon-green 确定 dominated the picker window;
+            // arcade blue confirm, green stays as thin accents only.
+            ok.setBackground(glassTintDeep(0xFF2D9CDB,60).asCapGroup(CAP_SAVE));
+            ok.setTextColor(Color.WHITE);
+        }
+        if(pixelTheme()){ // v17.33 single square border, no offset slab
+            ((GlassDrawable)cancel.getBackground()).asFlatShadow();
+            ((GlassDrawable)ok.getBackground()).asFlatShadow();}
         LinearLayout row=pillRow(cancel,ok);
         LinearLayout.LayoutParams rp=lp(-1,-2);rp.topMargin=dp(16);rp.bottomMargin=dp(14);
         box.addView(row,rp);
@@ -2471,7 +3495,30 @@ public class MainActivity extends Activity {
         return box;
     }
     TextView pickerHeader(LinearLayout box){
-        TextView h=tv("",30,INK,true);h.setPadding(0,dp(4),0,dp(14));box.addView(h);return h;
+        // v17.48: framework autosize did not shrink before first
+        // layout (周一 clipped to 周-). Measure manually in
+        // onMeasure and shrink 30->18sp to fit available width.
+        TextView h=new TextView(this){
+            protected void onMeasure(int wSpec,int hSpec){
+                int avail=MeasureSpec.getSize(wSpec)-getPaddingLeft()-getPaddingRight();
+                CharSequence txt=getText();
+                if(avail>0&&txt!=null&&txt.length()>0){
+                    float sd=getResources().getDisplayMetrics().scaledDensity;
+                    android.graphics.Paint p=new android.graphics.Paint(getPaint());
+                    p.setTextSize(30f*sd);
+                    float tw=p.measureText(txt.toString());
+                    float sp=tw>avail?Math.max(18f,30f*avail/tw*0.98f):30f;
+                    float cur=getTextSize()/sd;
+                    if(Math.abs(cur-sp)>0.1f) setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP,sp);
+                }
+                super.onMeasure(wSpec,hSpec);
+            }
+        };
+        h.setTextSize(30);h.setTextColor(INK);
+        h.setTypeface(Typeface.create("sans-serif-medium",Typeface.BOLD));
+        h.setPadding(0,dp(4),0,dp(14));
+        h.setSingleLine(true);h.setEllipsize(null);h.setIncludeFontPadding(false);
+        box.addView(h,new LinearLayout.LayoutParams(-1,-2));return h;
     }
     void showGlassDatePicker(int y,int mo,int d,String title,java.util.function.Consumer<int[]> cb){
         final int[] sel={y,mo,d};
@@ -2557,7 +3604,7 @@ public class MainActivity extends Activity {
         TextView todayBtn=tv("回到今天",14,capColorStored[CAP_INPUT]!=0?capTextColor(CAP_INPUT):mixC(accent(),0xFF000000,0.28f),true);todayBtn.setGravity(Gravity.CENTER);
         todayBtn.setBackground(capColorStored[CAP_INPUT]!=0?capGlass(CAP_INPUT,60):glassPillOpaque(60));
         todayBtn.setElevation(0);
-        todayBtn.setPadding(dp(26),0,dp(26),0);pressAnim(todayBtn);
+        todayBtn.setIncludeFontPadding(false);todayBtn.setPadding(dp(26),0,dp(26+capReserveR()),dp(capReserveB()));pressAnim(todayBtn); // v17.34
         todayBtn.setOnClickListener(v->{
             Calendar t=Calendar.getInstance();
             sel[0]=t.get(Calendar.YEAR);sel[1]=t.get(Calendar.MONTH);sel[2]=t.get(Calendar.DAY_OF_MONTH);
@@ -2724,16 +3771,20 @@ public class MainActivity extends Activity {
                 +(touching?dp(1):0));
             float inset=dp(6)-Math.min(dp(2),Math.abs(vel)*dp(0.4f));
             bandRect.set(inset,cy-itemH/2f-bulge/2f,w-inset,cy+itemH/2f+bulge/2f);
-            if(bandSh==null||shW!=getWidth()||shH!=getHeight()||bandAccent!=capColor(CAP_WHEEL)||bandTrans!=capTrans(CAP_WHEEL)){
-                shW=getWidth();shH=getHeight();bandAccent=capColor(CAP_WHEEL);bandTrans=capTrans(CAP_WHEEL);
+            // v17.32: pixel wheel band was accent neon-green mixed
+            // toward dark = olive capsule. Arcade blue band instead
+            // (unless the owner tuned the wheel colour himself).
+            int wheelCol=(pixelTheme()&&capColorStored[CAP_WHEEL]==0)?0xFF2D9CDB:capColor(CAP_WHEEL);
+            if(bandSh==null||shW!=getWidth()||shH!=getHeight()||bandAccent!=wheelCol||bandTrans!=capTrans(CAP_WHEEL)){
+                shW=getWidth();shH=getHeight();bandAccent=wheelCol;bandTrans=capTrans(CAP_WHEEL);
                 float bof=capsuleOpacityFor(CAP_WHEEL);
                 // tuned 滚轮中心胶囊 tints stronger so the colour reads
                 boolean tuned=capColorStored[CAP_WHEEL]!=0;
                 int bandCol=bandAccent;
                 bandSh=new LinearGradient(0,cy-itemH/2f,0,cy+itemH/2f,
                     new int[]{scaleAlpha(0xB3FFFFFF,bof),
-                        alphaC(mixC(bandCol,0xFFFFFFFF,tuned?0.45f:0.70f),(int)((tuned?0xD9:0xBD)*bof)),
-                        alphaC(mixC(bandCol,0xFFFFFFFF,tuned?0.35f:0.62f),(int)((tuned?0xC7:0xA6)*bof)),
+                        alphaC(mixC(bandCol,darkTheme()?0xFF10141F:0xFFFFFFFF,darkTheme()?0.45f:(tuned?0.45f:0.70f)),(int)((tuned?0xD9:0xBD)*bof)),
+                        alphaC(mixC(bandCol,darkTheme()?0xFF10141F:0xFFFFFFFF,darkTheme()?0.55f:(tuned?0.35f:0.62f)),(int)((tuned?0xC7:0xA6)*bof)),
                         scaleAlpha(0x99FFFFFF,bof)},
                     new float[]{0f,0.45f,0.8f,1f},Shader.TileMode.CLAMP);
                 rimSh=new LinearGradient(0,cy-itemH/2f,w,cy+itemH/2f,
@@ -2742,7 +3793,10 @@ public class MainActivity extends Activity {
                 sheenSh=new LinearGradient(0,cy-itemH/2f,0,cy,
                     new int[]{0x59FFFFFF,0x00FFFFFF},null,Shader.TileMode.CLAMP);
             }
-            float rad=bandRect.height()/2f;
+            // v17.33 (owner: 选择年月胶囊做成像素风格): pixel theme
+            // centre band is a stepped square tile (4dp corners, like
+            // every pixel card), not an oval pill.
+            float rad=pixelTheme()?dp(4):bandRect.height()/2f;
             // v16.66/67: wheel centre capsule = liquid glass
             // lens (选择年月/时间共用); v16.67 tint deepened
             // (mix-white .88->.70, tintA .60->.74) so the
@@ -2752,14 +3806,15 @@ public class MainActivity extends Activity {
             boolean liquid=false;
             if(android.os.Build.VERSION.SDK_INT>=33){
                 boolean tuned2=capColorStored[CAP_WHEEL]!=0;
-                int bc=capColor(CAP_WHEEL);
+                int bc=(pixelTheme()&&capColorStored[CAP_WHEEL]==0)?0xFF2D9CDB:capColor(CAP_WHEEL);
                 try{liquid=LiquidGlass.drawSurface(c,bandP,bandRect,rad,
-                    0xFFFFFFFF,
-                    mixC(bc,0xFFFFFFFF,tuned2?0.45f:0.70f),
-                    mixC(bc,0xFFFFFFFF,tuned2?0.35f:0.62f),
+                    darkTheme()?0xFF2A3448:0xFFFFFFFF,
+                    mixC(bc,darkTheme()?0xFF10141F:0xFFFFFFFF,darkTheme()?0.45f:(tuned2?0.45f:0.70f)),
+                    mixC(bc,darkTheme()?0xFF10141F:0xFFFFFFFF,darkTheme()?0.55f:(tuned2?0.35f:0.62f)),
                     (tuned2?0.85f:0.74f)*capsuleOpacityFor(CAP_WHEEL),
                     false,false,1f,
-                    tintC(0.93f),tintC(0.84f),accent(),clash(),dp(1));}
+                    pixelTheme()?0xFF16213F:tintC(0.93f),pixelTheme()?0xFF101A3A:tintC(0.84f),
+                    pixelTheme()?0xFF2456A6:accent(),pixelTheme()?0xFF5B3FA8:clash(),dp(1));}
                 catch(Throwable t){liquid=false;}
                 bandP.setColor(0xFFFFFFFF);bandP.setShader(null);
             }
@@ -2770,8 +3825,21 @@ public class MainActivity extends Activity {
             sheenP.setShader(sheenSh);
             c.drawRoundRect(bandRect,rad,rad,sheenP);
             }
-            rimP.setShader(rimSh);
-            c.drawRoundRect(bandRect,rad,rad,rimP);
+            if(pixelTheme()){
+                // crisp pixel frame: green outer line + dark inner line
+                rimP.setShader(null);rimP.setStrokeWidth(dp(1.6f));
+                rimP.setColor(0xFF2F9E7E);
+                float ri=rimP.getStrokeWidth()/2f;
+                c.drawRoundRect(new RectF(bandRect.left+ri,bandRect.top+ri,
+                    bandRect.right-ri,bandRect.bottom-ri),rad,rad,rimP);
+                rimP.setStrokeWidth(dp(1));rimP.setColor(0x6607101F);
+                float r2=dp(3);
+                c.drawRoundRect(new RectF(bandRect.left+r2,bandRect.top+r2,
+                    bandRect.right-r2,bandRect.bottom-r2),Math.max(0,rad-r2),Math.max(0,rad-r2),rimP);
+            }else{
+                rimP.setShader(rimSh);
+                c.drawRoundRect(bandRect,rad,rad,rimP);
+            }
             // Cylinder items around the continuous offset.
             int centre=Math.round(offset);
             for(int i=Math.max(0,centre-3);i<=Math.min(labels.length-1,centre+3);i++){
@@ -2820,7 +3888,8 @@ public class MainActivity extends Activity {
         for(int i=0;i<24;i++)hours[i]=String.format(Locale.CHINA,"%02d",i);
         for(int i=0;i<60;i++)mins[i]=String.format(Locale.CHINA,"%02d",i);
         LinearLayout wheels=new LinearLayout(this);wheels.setGravity(Gravity.CENTER_VERTICAL);
-        wheels.setBackground(glassSoft(24).asCard());wheels.setElevation(0);
+        GlassDrawable trayBg=glassSoft(24).asCard();if(pixelTheme())trayBg.asFlatShadow(); // v17.33 clean tray border
+        wheels.setBackground(trayBg);wheels.setElevation(0);
         wheels.setPadding(dp(14),dp(8),dp(14),dp(8));
         wheels.addView(makeWheel(hours,hh,state,0,paintHeader),new LinearLayout.LayoutParams(0,-2,1));
         TextView colon=tv(":",26,INK,true);colon.setGravity(Gravity.CENTER);
@@ -2858,7 +3927,8 @@ public class MainActivity extends Activity {
         // LiquidGlass shader, same as all UI cards; dialog
         // body (prepDialog) and 取消/确定 pillButtons
         // (capGlass -> GlassDrawable) take the same path.
-        wheels.setBackground(glassSoft(24).asCard());wheels.setElevation(0);
+        GlassDrawable trayBg=glassSoft(24).asCard();if(pixelTheme())trayBg.asFlatShadow(); // v17.33 clean tray border
+        wheels.setBackground(trayBg);wheels.setElevation(0);
         wheels.setPadding(dp(14),dp(8),dp(14),dp(8));
         wheels.addView(makeWheel(yLabels,state[0],state,0,paintHeader),new LinearLayout.LayoutParams(0,-2,1));
         wheels.addView(makeWheel(mLabels,state[1],state,1,paintHeader),new LinearLayout.LayoutParams(0,-2,1));
@@ -2893,12 +3963,12 @@ public class MainActivity extends Activity {
     void setupSystemBars(){
         try{
             android.view.Window w=getWindow(); if(w==null)return;
-            int top=clashAccent!=0?mixC(accent(),0xFFFFFFFF,0.88f):hueC(-8,0.06f,1f);
-            int bottom=clashAccent!=0?mixC(clash(),0xFFFFFFFF,0.86f):hueC(235,0.09f,0.98f);
+            int top=pixelTheme()?0xFF101A3A:(cartoonTheme()?0xFFDFF4FF:(iosTheme()?0xFFFFE9D6:(darkTheme()?0xFF10141F:(clashAccent!=0?mixC(accent(),0xFFFFFFFF,0.88f):hueC(-8,0.06f,1f)))));
+            int bottom=pixelTheme()?0xFF0B2A3A:(cartoonTheme()?0xFFE4F7E8:(iosTheme()?0xFFDFF3F0:(darkTheme()?0xFF090C12:(clashAccent!=0?mixC(clash(),0xFFFFFFFF,0.86f):hueC(235,0.09f,0.98f)))));
             w.setStatusBarColor(top);
             w.setNavigationBarColor(bottom);
             View decor=w.getDecorView();
-            if(decor!=null)decor.setSystemUiVisibility(
+            if(decor!=null)decor.setSystemUiVisibility(darkTheme()?0:
                 View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
                 |View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         }catch(Throwable e){}
@@ -3024,35 +4094,50 @@ public class MainActivity extends Activity {
         }
         root.addView(content,new FrameLayout.LayoutParams(-1,-1));
         // FAB
-        fab=new Button(this); fab.setText("＋"); fab.setTextSize(30); fab.setTextColor(fabPlusColor());
+        fab=new FabButton(); fab.setText(""); fab.setTextSize(30); fab.setTextColor(fabPlusColor());
         fab.setContentDescription("记一笔");
-        fab.setTypeface(Typeface.DEFAULT_BOLD); fab.setBackground(fabBackground()); fab.setTextColor(fabPlusColor()); fab.setElevation(dp(6));
+        fab.setTypeface(Typeface.DEFAULT_BOLD); fab.setBackground(fabBackground()); fab.setTextColor(fabPlusColor()); fab.setElevation((pixelTheme()||cartoonTheme())?0:dp(6));
         fab.setShadowLayer(0,0,0,0);
-        fab.setPadding(0,0,0,dp(3)); fab.setMinWidth(0); fab.setMinHeight(0);
+        fab.setIncludeFontPadding(false); fab.setPadding(0,0,0,0); fab.setMinWidth(0); fab.setMinHeight(0); fab.setMinimumWidth(0); fab.setMinimumHeight(0); fab.setStateListAnimator(null); fab.setGravity(Gravity.CENTER); // v17.39 no default Button metrics shifting centre
         fab.setOnClickListener(v->{if(themeEditMode&&dragIsAccount){exitThemeEdit();return;}if(jiggleMode)exitJiggle();hapticTick();showAdd(null);}); pressAnim(fab);
         FrameLayout.LayoutParams fl=new FrameLayout.LayoutParams(dp(60),dp(60),Gravity.BOTTOM|Gravity.END);
         fl.bottomMargin=dp(100); fl.rightMargin=dp(20); root.addView(fab,fl);
-        // Bottom tab bar: opaque glass capsule with a sliding glass pill
+        // v17.12 four tabs in ONE floating liquid-glass capsule;
+        // only the iOS 26 elastic drag/expand animation is kept.
         FrameLayout bar=new FrameLayout(this); tabBar=bar;
-        bar.setBackground(tabBarGlass());
-        bar.setElevation(0);
+        bar.setClipChildren(false);bar.setClipToPadding(false);
+        root.setClipChildren(false);root.setClipToPadding(false);
+        LinearLayout barRow=new LinearLayout(this);
+        barRow.setClipChildren(false);barRow.setClipToPadding(false);
+        FrameLayout mainBar=new FrameLayout(this); tabMainBar=mainBar;
+        mainBar.setClipChildren(false);mainBar.setClipToPadding(false);
+        mainBar.setBackground(tabBarGlass()); mainBar.setElevation((pixelTheme()||cartoonTheme())?0:dp(8)); // v17.39 no double shadow
         tabPill=new LiquidPillView();
         FrameLayout.LayoutParams pillLp=new FrameLayout.LayoutParams(dp(70),dp(52));
-        // Selected capsule hugs the bar's inner border (owner 2026-12-26):
-        // only a 3dp gap on every side, so its arc stays concentric with
-        // the outer frame arc, like the iOS tab bar.
-        pillLp.leftMargin=dp(2); pillLp.topMargin=dp(3); bar.addView(tabPill,pillLp);
-        LinearLayout barTabs=new LinearLayout(this); barTabs.setPadding(dp(2),dp(3),dp(2),dp(3));
-        String[] names={"🏠\n明细","📊\n分析","🔎\n查询","💳\n资产"};
-        for(int i=0;i<4;i++){
+        pillLp.leftMargin=dp(2); pillLp.topMargin=dp(3); mainBar.addView(tabPill,pillLp);
+        LinearLayout barTabs=new LinearLayout(this); barTabs.setPadding(dp(2),dp(3),dp(2),dp(3)); // v17.43 no cartoon up-shift (shadow reserve gone since v17.39)
+        barTabs.setClipChildren(false);barTabs.setClipToPadding(false);
+        String[] names={"明细","分析","查询","资产"};
+        String[] tabToks={"__line_tablist__","__line_bars__","__line_search__","__line_tabwallet__"};
+        for(int i:new int[]{0,1,2,3}){
             final int idx=i;
-            tabTvs[i]=tv(names[i],13,SUB,true); tabTvs[i].setGravity(Gravity.CENTER); tabTvs[i].setLineSpacing(dp(2),1f); tabTvs[i].setPadding(0,dp(7),0,dp(7)); pressAnim(tabTvs[i]);
-            tabTvs[i].setOnClickListener(v->switchTab(idx));
-            barTabs.addView(tabTvs[i],lpw(1));
+            LinearLayout cell=new LinearLayout(this);
+            cell.setOrientation(LinearLayout.VERTICAL);cell.setGravity(Gravity.CENTER);
+            cell.setPadding(0,dp(7),0,dp(7));
+            tabIcons[i]=new LineIconView(tabToks[i]);
+            LinearLayout.LayoutParams icLp=new LinearLayout.LayoutParams(dp(24),dp(24));
+            icLp.gravity=Gravity.CENTER_HORIZONTAL;cell.addView(tabIcons[i],icLp);
+            tabTvs[i]=tv(names[i],13,SUB,true); tabTvs[i].setGravity(Gravity.CENTER); tabTvs[i].setIncludeFontPadding(false);
+            cell.addView(tabTvs[i],lp(-1,-2));
+            cell.setOnTouchListener((v,e)->{tabDragTouch(cell,idx,e);return true;});
+            tabCells[i]=cell;
+            barTabs.addView(cell,lpw(1));
         }
-        bar.addView(barTabs,new FrameLayout.LayoutParams(-1,-2));
+        mainBar.addView(barTabs,new FrameLayout.LayoutParams(-1,-2));
+        barRow.addView(mainBar,new LinearLayout.LayoutParams(0,-2,1f));
+        bar.addView(barRow,new FrameLayout.LayoutParams(-1,-2));
         FrameLayout.LayoutParams bl=new FrameLayout.LayoutParams(-1,-2,Gravity.BOTTOM);
-        bl.leftMargin=dp(20); bl.rightMargin=dp(20); bl.bottomMargin=dp(18); root.addView(bar,bl);
+        bl.leftMargin=dp(16); bl.rightMargin=dp(16); bl.bottomMargin=dp(16); root.addView(bar,bl);
         setupSystemBars();
         setContentView(root);
         buildQueryPage();
@@ -3068,9 +4153,9 @@ public class MainActivity extends Activity {
         setupSystemBars();
         if(auroraView!=null){
             if(auroraView.cache!=null)auroraView.cache.recycle();
-            auroraView.cache=null; auroraView.invalidate();}
-        if(fab!=null){fab.setBackground(fabBackground());fab.setTextColor(fabPlusColor());fab.setShadowLayer(0,0,0,0);}
-        if(tabBar!=null)tabBar.setBackground(tabBarGlass());
+            auroraView.cache=null; auroraView.setBackgroundColor(pixelTheme()?0xFF07101F:(cartoonTheme()?0xFFFFF7DC:(darkTheme()?0xFF0B0E15:0xFFF6F1FA))); auroraView.invalidate();}
+        if(fab!=null){fab.setBackground(fabBackground());fab.setTextColor(fabPlusColor());fab.setShadowLayer(0,0,0,0);fab.setElevation((pixelTheme()||cartoonTheme())?0:dp(6));}
+        if(tabMainBar!=null){tabMainBar.setBackground(tabBarGlass());tabMainBar.setElevation((pixelTheme()||cartoonTheme())?0:dp(8));} if(tabSearchBar!=null)tabSearchBar.setBackground(tabSearchGlass(tab==2));
         if(tabPill!=null)tabPill.invalidate();
         // 查询页 is built once; rebuild it in the new colours. Other
         // pages rebuild on tab switch; current page refreshes now.
@@ -3086,6 +4171,7 @@ public class MainActivity extends Activity {
         if(hsv[1]<0.15f)return 17; // greyish -> 极夜黑 × 瀑布蓝
         int best=0;float bd=1e9f;
         for(int i=0;i<THEME_NAMES.length;i++){
+            if(i>=19)continue;
             float[] th=new float[3];Color.colorToHSV(THEME_COLORS[i][0],th);
             float d=Math.abs(hsv[0]-th[0]);d=Math.min(d,360f-d);
             if(d<bd){bd=d;best=i;}}
@@ -3104,6 +4190,8 @@ public class MainActivity extends Activity {
         return Color.HSVToColor(hsv);}
     static void applyThemePalette(int idx){
         int[] t=THEME_COLORS[idx];
+        INK=idx==21?0xFFF2FFF7:(idx==19?0xFFE8EAF0:(idx==20?0xFF000000:(idx==22?0xFF20242B:0xFF1D1D1F)));
+        SUB=idx==21?0xFFA9B8D8:(idx==19?0xFF9AA3B2:(idx==20?0xFF8E8E93:(idx==22?0xFF6B7280:0xFF5F5F66)));
         customAccent=t[0];clashAccent=t[1];girlTheme=false;glassTransparency=0f;
         for(int i=0;i<CAP_COUNT;i++){capColorStored[i]=0;capTransStored[i]=-1f;}
         // 撞色落点: 选中胶囊 (筛选/账户/日期/滚轮 follow it) and
@@ -3133,6 +4221,7 @@ public class MainActivity extends Activity {
     }
     void chooseTheme(boolean girl,GlassDialog dlg){
         girlTheme=girl; customAccent=0; clashAccent=0; currentTheme=-1; glassTransparency=0f;
+        INK=0xFF1D1D1F; SUB=0xFF5F5F66;
         // Preset = reset: every capsule group follows the preset again.
         SharedPreferences.Editor ed=getSharedPreferences("jizhang",MODE_PRIVATE).edit()
             .putString("ui_theme",girl?"girl":"boy").remove("ui_custom")
@@ -3541,8 +4630,8 @@ public class MainActivity extends Activity {
                 shader.setFloatUniform("dp1",(float)dp1);
                 shader.setColorUniform("leftColor",left);
                 shader.setColorUniform("rightColor",right);
-                shader.setColorUniform("bgTop",bgTop);
-                shader.setColorUniform("bgBottom",bgBottom);
+                shader.setColorUniform("bgTop",darkTheme()?0xFF141926:bgTop);
+                shader.setColorUniform("bgBottom",darkTheme()?0xFF0D1017:bgBottom);
                 shader.setColorUniform("glowA",glowA);
                 shader.setColorUniform("glowB",glowB);
                 p.setColor(0xFFFFFFFF);
@@ -3566,6 +4655,15 @@ public class MainActivity extends Activity {
             return LiquidSurface.draw(c,p,rf,rad,hi,mid,lo,tintA,
                 diffuse,dark,edgeFade,bgTop,bgBottom,glowA,glowB,dp1,
                 edgeScale);
+        }
+        // v17.25 elliptical corner radii (rx!=ry): clip follows the
+        // ellipse, shader SDF uses ry - query segment pill enlarged
+        // arc stays concentric with its track (owner screenshot).
+        static boolean drawSurfaceXY(Canvas c,Paint p,RectF rf,float radX,float radY,
+                int hi,int mid,int lo,float tintA,
+                int bgTop,int bgBottom,int glowA,int glowB,int dp1){
+            return LiquidSurface.draw(c,p,rf,radY,hi,mid,lo,tintA,
+                false,false,1f,bgTop,bgBottom,glowA,glowB,dp1,1f,radX);
         }
     }
 
@@ -3708,6 +4806,12 @@ public class MainActivity extends Activity {
                 int hi,int mid,int lo,float tintA,boolean diffuse,
                 boolean dark,float edgeFade,int bgTop,int bgBottom,
                 int glowA,int glowB,int dp1,float edgeScale){
+            return draw(c,p,rf,rad,hi,mid,lo,tintA,diffuse,dark,
+                edgeFade,bgTop,bgBottom,glowA,glowB,dp1,edgeScale,rad);}
+        static boolean draw(Canvas c,Paint p,RectF rf,float rad,
+                int hi,int mid,int lo,float tintA,boolean diffuse,
+                boolean dark,float edgeFade,int bgTop,int bgBottom,
+                int glowA,int glowB,int dp1,float edgeScale,float radX){
             if(failed)return false;
             try{
                 if(shader==null)shader=new android.graphics.RuntimeShader(AGSL);
@@ -3730,13 +4834,13 @@ public class MainActivity extends Activity {
                 shader.setColorUniform("hiColor",0xFF000000|hi);
                 shader.setColorUniform("midColor",0xFF000000|mid);
                 shader.setColorUniform("loColor",0xFF000000|lo);
-                shader.setColorUniform("bgTop",bgTop);
-                shader.setColorUniform("bgBottom",bgBottom);
+                shader.setColorUniform("bgTop",darkTheme()?0xFF141926:bgTop);
+                shader.setColorUniform("bgBottom",darkTheme()?0xFF0D1017:bgBottom);
                 shader.setColorUniform("glowA",glowA);
                 shader.setColorUniform("glowB",glowB);
                 p.setColor(0xFFFFFFFF);
                 p.setShader(shader);
-                c.drawRoundRect(rf,rad,rad,p);
+                c.drawRoundRect(rf,radX,rad,p);
                 p.setShader(null);p.setColor(0xFFFFFFFF);
                 return true;
             }catch(Throwable t){failed=true;return false;}
@@ -3812,7 +4916,7 @@ public class MainActivity extends Activity {
             row.setContentDescription(THEME_NAMES[ti]+"主题");
             row.setClickable(true);row.setLongClickable(true);
             TextView chip=tv(THEME_NAMES[ti]
-                +(!first&&currentTheme==ti?"  ✓":""),15,INK,true);
+                +(!first&&currentTheme==ti?"  ✓":""),15,0xFF1D1D1F,true);
             chip.setSingleLine(true);
             chip.setGravity(Gravity.CENTER);
             chip.setPadding(dp(21),dp(9),dp(21),dp(11));chip.setTranslationY(-dp(2));
@@ -3844,7 +4948,7 @@ public class MainActivity extends Activity {
                 if(themeEditMode){
                     switch(e.getActionMasked()){
                         case MotionEvent.ACTION_DOWN:
-                            themeDragCandidate=view;
+                            themeDragCandidate=(View)view.getParent();
                             themeDragDownRawY=e.getRawY();
                             themeDragLastRawY=e.getRawY();
                             if(view.getParent()!=null)
@@ -3889,12 +4993,12 @@ public class MainActivity extends Activity {
                         return false;
                     case MotionEvent.ACTION_MOVE:
                         themeDragLastRawY=e.getRawY();
-                        if(themeDragging&&themeDragView==view){
+                        if(themeDragging&&themeDragView==view.getParent()){
                             updateThemeDragPosition();return true;}
                         return false;
                     case MotionEvent.ACTION_UP:
                     case MotionEvent.ACTION_CANCEL:
-                        if(themeDragging&&themeDragView==view){
+                        if(themeDragging&&themeDragView==view.getParent()){
                             endThemeDrag(e.getActionMasked()==MotionEvent.ACTION_CANCEL);
                             return true;}
                         view.animate().cancel();
@@ -3974,25 +5078,163 @@ public class MainActivity extends Activity {
         if(jiggleMode){exitJiggle();return;}
         super.onBackPressed();
     }
+
+    void tabDragTouch(View cell,int idx,MotionEvent e){
+        float barX=cell.getLeft()+e.getX();
+        switch(e.getActionMasked()){
+        case MotionEvent.ACTION_DOWN:{
+            tabDownBarX=tabLastBarX=tabPrevBarX=barX;tabDownAt=android.os.SystemClock.uptimeMillis();
+            tabDragging=true;tabHover=idx;
+            if(tabPillAnim!=null)tabPillAnim.cancel();
+            tabPill.animate().cancel(); tabPill.setAlpha(1f);
+            tabPill.setPivotX(tabPill.getWidth()/2f);tabPill.setPivotY(tabPill.getHeight()/2f);
+            tabPill.setLayerType(View.LAYER_TYPE_NONE,null); // v17.09 hardware layer left ghost capsule at old spot
+            if(tabPill instanceof LiquidPillView){
+                final LiquidPillView lp=(LiquidPillView)tabPill;
+                ValueAnimator la=ValueAnimator.ofFloat(lp.lift,1f);
+                la.setDuration(200);la.setInterpolator(new DecelerateInterpolator(1.6f));
+                la.addUpdateListener(an->{lp.lift=(Float)an.getAnimatedValue();lp.invalidate();if(tabBar!=null){tabBar.invalidate();if(tabBar.getParent() instanceof View)((View)tabBar.getParent()).invalidate();}});
+                la.start();}
+            float cellW=tabCells[0].getWidth(),pillW=tabPill.getWidth();
+            tabPhysX=tabPill.getTranslationX()+dp(2)+pillW/2f; tabPhysV=0; tabFingerVel=0;
+            tabTargetCenter=Math.max(dp(2)+cellW/2f,Math.min(dp(2)+3.5f*cellW,barX+dp(2)));
+            tabLastMoveAt=tabPhysLastAt=android.os.SystemClock.uptimeMillis();
+            tabPill.animate().scaleX(1.22f).scaleY(1.48f).setDuration(230)
+                .setInterpolator(new OvershootInterpolator(1.6f)).start();
+            startTabPhysics();
+            tabHoverPaint(idx);
+            break;}
+        case MotionEvent.ACTION_MOVE:{
+            float dx=barX-tabPrevBarX;tabPrevBarX=barX;tabLastBarX=barX;
+            if(tabDragging){
+                long now=android.os.SystemClock.uptimeMillis();
+                float dt=Math.max(1f,now-tabLastMoveAt)/1000f; tabLastMoveAt=now;
+                float instV=dx/dt; // px/s
+                tabFingerVel=tabFingerVel*0.55f+instV*0.45f;
+                float cellW=tabCells[0].getWidth();
+                tabTargetCenter=Math.max(dp(2)+cellW/2f,Math.min(dp(2)+3.5f*cellW,barX+dp(2)));
+            }
+            break;}
+        case MotionEvent.ACTION_UP:case MotionEvent.ACTION_CANCEL:{
+            boolean wasDrag=tabDragging;tabDragging=false;
+            if(tabPill instanceof LiquidPillView){
+                final LiquidPillView lp=(LiquidPillView)tabPill;
+                ValueAnimator la=ValueAnimator.ofFloat(lp.lift,0f);
+                la.setDuration(260);la.setInterpolator(new DecelerateInterpolator(1.6f));
+                la.addUpdateListener(an->{lp.lift=(Float)an.getAnimatedValue();lp.invalidate();if(tabBar!=null){tabBar.invalidate();if(tabBar.getParent() instanceof View)((View)tabBar.getParent()).invalidate();}});
+                la.start();}
+            for(int i=0;i<4;i++)if(tabCells[i]!=null)
+                tabCells[i].animate().scaleX(1f).scaleY(1f).setDuration(180).start();
+            stopTabPhysics();
+            if(wasDrag&&e.getActionMasked()==MotionEvent.ACTION_UP){
+                // v17.10 inertia: fling projects ~0.16s ahead, capsule
+                // springs into that slot with overshoot (paintTabs spring)
+                float cellW=tabCells[0].getWidth();
+                float proj=tabPhysX+tabPhysV*0.16f;
+                int target=slotTab(Math.max(0,Math.min(3,Math.round((proj-dp(2))/cellW-0.5f))));
+                // quick tap (no real drag) selects tapped tab
+                if(android.os.SystemClock.uptimeMillis()-tabDownAt<180&&Math.abs(barX-tabDownBarX)<dp(10))target=idx;
+                if(target==tab)paintTabs(true);else switchTab(target);
+            }else paintTabs(true);
+            break;}
+        }
+    }
+    void tabHoverPaint(int hover){
+        for(int i=0;i<4;i++){
+            tabTvs[i].setTextColor(i==hover?capColor(CAP_TAB):SUB);
+            if(tabIcons[i]!=null)tabIcons[i].setLineColor(i==hover?capColor(CAP_TAB):SUB);
+            if(tabCells[i]!=null){
+                tabCells[i].setPivotX(tabCells[i].getWidth()/2f);
+                tabCells[i].setPivotY(tabCells[i].getHeight()/2f);
+                float sc=i==hover?1.10f:1f;
+                tabCells[i].animate().cancel();
+                tabCells[i].animate().scaleX(sc).scaleY(sc).setDuration(160)
+                    .setInterpolator(new OvershootInterpolator(1.6f)).start();}}
+    }
+    // v17.10 Apple elastic capsule: under-damped spring chases the
+    // finger with lag; speed stretches it long+thin, lag skews the
+    // refraction highlight, direction changes squash+rebound.
+    void startTabPhysics(){
+        if(tabPhysOn)return; tabPhysOn=true; tabPhysLastAt=android.os.SystemClock.uptimeMillis();
+        tabPhysRun=new Runnable(){public void run(){
+            if(!tabPhysOn||tabPill==null||tabCells[0]==null)return;
+            long now=android.os.SystemClock.uptimeMillis();
+            float dt=Math.min(0.032f,Math.max(0.001f,(now-tabPhysLastAt)/1000f)); tabPhysLastAt=now;
+            float cellW=tabCells[0].getWidth(),pillW=tabPill.getWidth();
+            // spring k=260, damping ratio ~0.62 -> lively overshoot
+            float k=260f,c=2f*0.62f*(float)Math.sqrt(k);
+            float a=k*(tabTargetCenter-tabPhysX)-c*tabPhysV;
+            tabPhysV+=a*dt; tabPhysX+=tabPhysV*dt;
+            float minC=dp(2)+cellW/2f,maxC=dp(2)+3.5f*cellW;
+            if(tabPhysX<minC){tabPhysX=minC;tabPhysV*=-0.35f;} // wall squash rebound
+            if(tabPhysX>maxC){tabPhysX=maxC;tabPhysV*=-0.35f;}
+            tabPill.setTranslationX(tabPhysX-dp(2)-pillW/2f);
+            float speed=Math.abs(tabPhysV);
+            float stretch=Math.min(0.34f,speed/Math.max(1f,dp(2600)));
+            float lag=Math.min(0.10f,Math.abs(tabTargetCenter-tabPhysX)/Math.max(1f,dp(900)));
+            tabPill.setScaleX(1.22f+stretch+lag);
+            tabPill.setScaleY(1.48f-stretch*0.55f-lag*0.4f);
+            tabPill.setRotation(Math.max(-2.2f,Math.min(2.2f,tabPhysV/Math.max(1f,dp(900)))));
+            if(tabPill instanceof LiquidPillView){
+                LiquidPillView lp=(LiquidPillView)tabPill;
+                lp.velN=Math.max(-1f,Math.min(1f,tabPhysV/Math.max(1f,dp(1400)))); lp.invalidate();}
+            if(tabBar!=null){tabBar.invalidate();if(tabBar.getParent() instanceof View)((View)tabBar.getParent()).invalidate();}
+            int hover=slotTab(Math.max(0,Math.min(3,Math.round((tabPhysX-dp(2))/cellW-0.5f))));
+            if(hover!=tabHover){tabHover=hover;hapticTick();tabHoverPaint(hover);}
+            dragHandler.postDelayed(this,16);
+        }};
+        dragHandler.post(tabPhysRun);
+    }
+    void stopTabPhysics(){
+        tabPhysOn=false;
+        if(tabPhysRun!=null)dragHandler.removeCallbacks(tabPhysRun);
+        if(tabPill!=null)tabPill.animate().rotation(0f).setDuration(200).start();
+        if(tabPill instanceof LiquidPillView)((LiquidPillView)tabPill).velN=0f;
+    }
     void paintTabs(){paintTabs(false);}
     void paintTabs(boolean animate){
-        for(int i=0;i<4;i++){tabTvs[i].setTextColor(i==tab?capColor(CAP_TAB):SUB);tabTvs[i].setBackground(null);}
+        for(int i=0;i<4;i++){tabTvs[i].setTextColor(i==tab?capColor(CAP_TAB):SUB);tabTvs[i].setBackground(null);
+            if(tabIcons[i]!=null)tabIcons[i].setLineColor(i==tab?capColor(CAP_TAB):SUB);}
+        if(tabSearchBar!=null)tabSearchBar.setBackground(tabSearchGlass(tab==2));
         if(tabPill==null)return;
+        tabPill.animate().alpha(1f).setDuration(160).start();
         tabPill.post(()->{
-            View t=tabTvs[tab]; if(t.getWidth()<=0)return;
+            View t=tabCells[tab]!=null?tabCells[tab]:tabTvs[tab]; if(t.getWidth()<=0)return;
             FrameLayout.LayoutParams lp=(FrameLayout.LayoutParams)tabPill.getLayoutParams();
             // iOS-style selected indicator: an elongated ellipse capsule
             // covering the whole tab cell (icon + label), not a small circle
-            int pillW=Math.max(dp(40),t.getWidth()-dp(2));
-            if(lp.width!=pillW||lp.height!=t.getHeight()){
-                lp.width=pillW; lp.height=t.getHeight(); tabPill.setLayoutParams(lp);}
-            float targetX=t.getLeft()+dp(1);
+            // v17.40 pixel: pill snug in bar - 2dp gaps all round
+            // (was 3dp + mismatched arc = 松松的 floating tile)
+            int pillW=pixelTheme()?t.getWidth():Math.max(dp(40),t.getWidth()-dp(2));
+            // v17.31 (owner screenshot): cartoon/pixel tab-bar glass
+            // reserves right/bottom room inside its bounds for the
+            // offset shadow (bottom 1.5dp cartoon / 4dp pixel), so
+            // the bar's visible bottom border sits that much above
+            // the view bottom. With a plain 3dp top margin the pill
+            // gap was 3dp on top but only 3-reserve at the bottom.
+            // Centre the pill in the *visible* bar rect instead:
+            // shift it up by half the reserve so the top and bottom
+            // gaps to the visible border are exactly equal.
+            int pillH=pixelTheme()?t.getHeight()+dp(2):t.getHeight();
+            // v17.43 (owner: cartoon pill top/bottom gaps unequal):
+            // v17.39 removed the offset shadow, so the bar visible
+            // rect is its full bounds - the old cartoon 0.75dp
+            // up-shift made top gap 2.25dp vs bottom 3.75dp.
+            // Centre the pill in the actual bar height instead:
+            // top and bottom gaps are equal by construction.
+            int barH=tabMainBar!=null?tabMainBar.getHeight():0;
+            int pillTop=barH>pillH?(barH-pillH)/2:(pixelTheme()?dp(2):dp(3));
+            if(lp.width!=pillW||lp.height!=pillH||lp.topMargin!=pillTop){
+                lp.width=pillW; lp.height=pillH; lp.topMargin=pillTop;
+                tabPill.setLayoutParams(lp);}
+            float targetX=t.getLeft()+(pixelTheme()?0:dp(1));
             if(!pillPlaced||!animate){tabPill.animate().cancel();
-                tabPill.setTranslationX(targetX-dp(2));tabPill.setScaleX(1f);tabPill.setScaleY(1f);pillPlaced=true;return;}
+                tabPill.setTranslationX(targetX-dp(2));tabPill.setScaleX(1f);tabPill.setScaleY(1f);tabPill.setRotation(0f);pillPlaced=true;return;} // v17.40 never rest tilted
             // Liquid pill: stretches along travel like a droplet, squashes on
             // arrival, then jelly-springs to rest. Backdrop slice redraws each
             // frame so the silk folds visibly bend through the moving lens.
             float fromX=tabPill.getTranslationX(), toX=targetX-dp(2);
+            final float fromSX=tabPill.getScaleX(), fromSY=tabPill.getScaleY(), fromRot=tabPill.getRotation(); // v17.40 settle tilt to 0 in-slide (animate().cancel() killed the rotation return = 东倒西歪)
             float dist=Math.abs(toX-fromX);
             // iOS liquid-glass tab capsule (owner 2026-12-26: 惯性、
             // 挤压、变形,像苹果系统): under-damped spring (zeta
@@ -4002,37 +5244,37 @@ public class MainActivity extends Activity {
             // Travel is clamped to the end tabs so an edge arrival
             // squeezes against the bar wall instead of clipping.
             final float amp=0.07f+Math.min(0.04f,dist/Math.max(1f,t.getWidth())*0.02f);
-            final float minX=dp(1), maxX=dp(1)+3f*t.getWidth();
+            final float minX=pixelTheme()?0:dp(1), maxX=(pixelTheme()?0:dp(1))+3f*t.getWidth();
             if(tabPillAnim!=null)tabPillAnim.cancel();
             tabPill.animate().cancel();
             tabPill.setPivotX(lp.width/2f); tabPill.setPivotY(lp.height/2f);
             ValueAnimator slide=ValueAnimator.ofFloat(0f,1f);
             tabPillAnim=slide;
-            slide.setDuration(440);
-            final IosSpring spring=new IosSpring(0.76f,11.5f);
+            slide.setDuration(520);
+            final IosSpring spring=new IosSpring(0.62f,12.5f); // v17.10 more overshoot
             slide.setInterpolator(spring);
             // Hardware layer for the slide: translation/scale become
             // pure GPU compositing of one texture, no per-frame redraw
             // of the glass (丝滑不掉帧); dropped again at rest.
-            tabPill.setLayerType(View.LAYER_TYPE_HARDWARE,null);
+            tabPill.setLayerType(View.LAYER_TYPE_NONE,null); // v17.09 no hardware-layer ghost on landing
             slide.addUpdateListener(an->{
                 float f=(Float)an.getAnimatedValue();
                 float vn=Math.max(-0.1f,Math.min(1f,springVel(spring,an.getAnimatedFraction())/5f));
                 float over=Math.max(0f,f-1f);
                 float x=fromX+(toX-fromX)*f;
                 tabPill.setTranslationX(Math.max(minX,Math.min(maxX,x)));
-                tabPill.setScaleX(1f+amp*vn-1.1f*over);
-                tabPill.setScaleY(1f-0.55f*amp*vn+0.65f*over);
-                // No invalidate(): the pill's drawing doesn't depend on
-                // position, so the hardware layer just re-composites
-                // the cached texture under the new transform.
+                float blend=Math.min(1f,Math.max(0f,f)*1.6f);
+                tabPill.setScaleX(fromSX+((1f+amp*vn-1.1f*over)-fromSX)*blend);
+                tabPill.setScaleY(fromSY+((1f-0.55f*amp*vn+0.65f*over)-fromSY)*blend);
+                tabPill.setRotation(fromRot*(1f-Math.min(1f,Math.max(0f,f))));
+                if(tabBar!=null){tabBar.invalidate();if(tabBar.getParent() instanceof View)((View)tabBar.getParent()).invalidate();} // v17.09 repaint bar so old pill bounds clear
             });
             slide.addListener(new AnimatorListenerAdapter(){
                 public void onAnimationEnd(Animator an){
                     if(tabPillAnim!=slide)return;
                     tabPillAnim=null;
                     tabPill.setTranslationX(toX);
-                    tabPill.setScaleX(1f); tabPill.setScaleY(1f);
+                    tabPill.setScaleX(1f); tabPill.setScaleY(1f); tabPill.setRotation(0f);
                     tabPill.setLayerType(View.LAYER_TYPE_NONE,null);
                     tabPill.invalidate();
                 }});
@@ -4145,7 +5387,7 @@ public class MainActivity extends Activity {
         b.setTextColor(capColorStored[CAP_UNSEL]!=0?capTextColor(CAP_UNSEL):accent());
         b.setBackground(capGlass(CAP_UNSEL,60));
         b.setElevation(0);b.setStateListAnimator(null);b.setMinWidth(0);b.setMinHeight(0);
-        b.setMinimumWidth(0);b.setMinimumHeight(0);b.setPadding(0,0,0,dp(3));pressAnim(b);return b;}
+        b.setMinimumWidth(0);b.setMinimumHeight(0);b.setIncludeFontPadding(false);b.setPadding(0,0,dp(capReserveR()),dp(3+capReserveB()));pressAnim(b);return b;} // v17.34
     LinearLayout card(){LinearLayout c=new LinearLayout(this);c.setOrientation(LinearLayout.VERTICAL);c.setBackground(glass(28).asCard());c.setPadding(dp(20),dp(18),dp(20),dp(18));c.setElevation(0);return c;}
     void addCard(LinearLayout parent,View c,int top){LinearLayout.LayoutParams p=lp(-1,-2);p.topMargin=dp(top);parent.addView(c,p);}
     TextView section(String s){TextView t=tv(s,20,INK,true);t.setPadding(dp(2),dp(26),0,dp(10));return t;}
@@ -4181,11 +5423,11 @@ public class MainActivity extends Activity {
         float amtSp=Math.min(fitAmountSp(tdStr,44f,colDp),
                              fitAmountSp(tdIncStr,44f,colDp));
         LinearLayout tdCol=new LinearLayout(this); tdCol.setOrientation(LinearLayout.VERTICAL);
-        TextView tdLabel=tv("今日支出",15,0xFFE8EDF7,false); tdLabel.setPadding(0,0,0,dp(6));
+        TextView tdLabel=tv("今日支出",15,lightSummary()?SUB:0xFFE8EDF7,false); tdLabel.setPadding(0,0,0,dp(6));
         tdLabel.setGravity(Gravity.CENTER);
         tdCol.addView(tdLabel,lp(-1,-2));
         shownTotal=(float)td;
-        final TextView total=tv(tdStr,amtSp,Color.WHITE,true);
+        final TextView total=tv(tdStr,amtSp,lightSummary()?INK:Color.WHITE,true);
         total.setSingleLine(true); total.setMaxLines(1);
         total.setEllipsize(null); total.setGravity(Gravity.CENTER);
         total.setLetterSpacing(-0.02f);
@@ -4194,7 +5436,7 @@ public class MainActivity extends Activity {
         View colGap=new View(this);
         topRow.addView(colGap,lp(dp(16),1));
         LinearLayout tdIncCol=new LinearLayout(this); tdIncCol.setOrientation(LinearLayout.VERTICAL);
-        TextView tdIncLabel=tv("今日收入",15,0xFFE8EDF7,false); tdIncLabel.setPadding(0,0,0,dp(6));
+        TextView tdIncLabel=tv("今日收入",15,lightSummary()?SUB:0xFFE8EDF7,false); tdIncLabel.setPadding(0,0,0,dp(6));
         tdIncLabel.setGravity(Gravity.CENTER);
         tdIncCol.addView(tdIncLabel,lp(-1,-2));
         final TextView totalInc=tv(tdIncStr,amtSp,0xFF30D158,true);
@@ -4242,7 +5484,7 @@ public class MainActivity extends Activity {
     }
     void miniStat(LinearLayout row,String label,String val,int color){
         LinearLayout c=new LinearLayout(this);c.setOrientation(LinearLayout.VERTICAL);
-        c.addView(tv(label,12,0xFFD8DEEB,false)); TextView v=tv(val,16,color,true); v.setSingleLine(true); c.addView(v);
+        c.addView(tv(label,12,lightSummary()?SUB:0xFFD8DEEB,false)); TextView v=tv(val,16,color,true); v.setSingleLine(true); c.addView(v);
         row.addView(c,lpw(1));
     }
     // v16.6: refined capsule proportion bar （分类支出/构成/预算/详情共用）.
@@ -4362,7 +5604,7 @@ public class MainActivity extends Activity {
         if("支付宝".equals(cat))return "__alipay__";
         String[] cats=type==1?IN_CATS:CATS, icons=type==1?IN_ICONS:ICONS;
         for(int i=0;i<cats.length;i++)if(cats[i].equals(cat))return icons[i];
-        if("红包".equals(cat)||"转账红包".equals(cat))return "🧧"; return type==1?"💰":"🧾";
+        if("红包".equals(cat)||"转账红包".equals(cat))return "__line_red__"; return type==1?"__line_star__":"__line_list__";
     }
     int colorOf(String cat,int type){
         cat=normCat(cat);
@@ -4674,7 +5916,7 @@ public class MainActivity extends Activity {
         badge.setPadding(0,0,0,dp(2));
         // v16.66: delete badge = liquid-glass disc (white rim
         // comes from the glass edge, fully visible red x).
-        badge.setBackground(capTint(CAP_DELETE,60).asSimple());
+        badge.setBackground(glassTintDeep(0xFFC40000,60)); // v16.98 deeper red, opaque
         badge.setElevation(0); // no cast shadow in delete mode
         badge.setContentDescription("删除这条记录");
         FrameLayout.LayoutParams bp=new FrameLayout.LayoutParams(dp(22),dp(22),Gravity.TOP|Gravity.END);
@@ -5251,7 +6493,10 @@ public class MainActivity extends Activity {
     LinearLayout budgetCard(double exp){
         LinearLayout c=card(); float b=budget();
         LinearLayout h=new LinearLayout(this);h.setGravity(Gravity.CENTER_VERTICAL);
-        h.addView(tv("🎯 本月预算",16,INK,true),lpw(1));
+        LinearLayout bh=new LinearLayout(this);bh.setGravity(Gravity.CENTER_VERTICAL);
+        bh.addView(new LineIconView("__line_budget__"),lp(dp(24),dp(24)));
+        TextView btv=tv("本月预算",16,INK,true);btv.setPadding(dp(8),0,0,0);bh.addView(btv);
+        h.addView(bh,lpw(1));
         h.addView(tv(b>0?money(exp)+" / "+money(b):"未设置",13,b>0&&exp>b?RED:SUB,b>0));
         c.addView(h);
         if(b>0){
@@ -5281,7 +6526,11 @@ public class MainActivity extends Activity {
         et.setBackground(glassSoft(16).asCard());et.setPadding(dp(16),dp(13),dp(16),dp(13));
         LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(dp(22),dp(22),dp(22),dp(4));
-        TextView bt=tv("🎯 本月预算",18,INK,true);bt.setPadding(0,0,0,dp(14));box.addView(bt);
+        LinearLayout bth=new LinearLayout(this);bth.setGravity(Gravity.CENTER_VERTICAL);
+        bth.setPadding(0,0,0,dp(14));
+        bth.addView(new LineIconView("__line_budget__"),lp(dp(26),dp(26)));
+        TextView bt=tv("本月预算",18,INK,true);bt.setPadding(dp(8),0,0,0);bth.addView(bt);
+        box.addView(bth);
         box.addView(et,lp(-1,-2));
         Button clear=pillButton("清除",2),cancel=pillButton("取消",0),save=pillButton("保存",1);
         LinearLayout row=pillRow(clear,cancel,save);
@@ -5360,7 +6609,7 @@ public class MainActivity extends Activity {
             if(a.contains("银行卡")||a.contains("银行"))return "💳";
             if(a.contains("校园卡"))return "🎓";
         }
-        return "👛";
+        return "__line_wallet__";
     }
     EditText dialogField(String hint,String text,int inputType){
         EditText e=new EditText(this);e.setHint(hint);e.setText(text);e.setTextSize(15);e.setTextColor(INK);
@@ -5369,7 +6618,7 @@ public class MainActivity extends Activity {
     }
     void editAccountDialog(final Account existing){
         final boolean isNew=existing==null;
-        final Account acc=isNew?new Account("acc_"+System.currentTimeMillis(),"","👛",0):existing;
+        final Account acc=isNew?new Account("acc_"+System.currentTimeMillis(),"","__line_wallet__",0):existing;
         double inc=isNew?0:accountFlow(acc.key,1), exp=isNew?0:accountFlow(acc.key,0);
         double curBal=isNew?0:acc.initial+inc-exp;
         LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);
@@ -5402,7 +6651,7 @@ public class MainActivity extends Activity {
                 try{String t=balEt.getText().toString().trim().replace(",","").replace("¥","");
                     want=t.isEmpty()?0:Double.parseDouble(t);}
                 catch(Exception e){toast("余额填数字哦，如 500");return;}
-                String icon=acc.icon==null||acc.icon.isEmpty()?"👛":acc.icon;
+                String icon=acc.icon==null||acc.icon.isEmpty()?"__line_wallet__":acc.icon;
                 if(name.contains("微信"))icon="__wechat__";
                 else if(name.contains("支付宝"))icon="__alipay__";
                 ArrayList<Account> list=loadAccounts();
@@ -5523,11 +6772,11 @@ public class MainActivity extends Activity {
                 ArrayList<Account> list=new ArrayList<>();
                 for(int i=0;i<accs.length();i++){
                     JSONObject o=accs.getJSONObject(i);String name=o.getString("name");
-                    String icon=name.contains("微信")?"__wechat__":name.contains("支付宝")?"__alipay__":"👛";
+                    String icon=name.contains("微信")?"__wechat__":name.contains("支付宝")?"__alipay__":"__line_wallet__";
                     double f=flow.containsKey(name)?flow.get(name):0;
                     list.add(new Account(name,name,icon,o.getDouble("balance")-f));
                 }
-                if(list.isEmpty())list.add(new Account("现金","现金","💵",0));
+                if(list.isEmpty())list.add(new Account("现金","现金","__line_cash__",0));
                 saveAccounts(list);
                 getSharedPreferences("jizhang",MODE_PRIVATE).edit().putFloat("budget",(float)root.optDouble("budget",0)).apply();
                 db.setTransactionSuccessful();
@@ -5535,9 +6784,24 @@ public class MainActivity extends Activity {
             refreshAll();toast("导入完成");
         }catch(Exception e){toast("导入失败，没改动现有数据");}
     }
+    // v16.99: delete from account edit-mode × (same rules as the
+    // 修改账户 dialog delete: keep >=1 account, records stay).
+    void confirmDeleteAccount(final Account acc){
+        ArrayList<Account> list=loadAccounts();
+        if(list.size()<=1){toast("至少留一个账户哦");return;}
+        long n=count("SELECT COUNT(*) FROM records WHERE account=?",acc.key);
+        showIosConfirm("删除「"+acc.name+"」？",
+            n>0?("这个账户有 "+n+" 笔流水，删除后流水还在，但这个账户的余额不再算进总资产。")
+                :"删除后总资产会重新计算。",
+            "删除",true,()->{
+                ArrayList<Account> l2=loadAccounts();
+                for(int i=l2.size()-1;i>=0;i--)if(l2.get(i).key.equals(acc.key))l2.remove(i);
+                saveAccounts(l2);exitThemeEdit();refreshAll();toast("账户已删除");
+            });
+    }
     void buildAssets(){
         if(themeEditMode&&dragIsAccount)exitThemeEdit();
-        assetJiggleViews.clear(); // v16.89 registry rebuilt below
+        assetJiggleViews.clear(); accountBadges.clear(); // v16.89 registry rebuilt below
         LinearLayout page=pages[3]; page.removeAllViews();
         page.addView(header("资产","账户与预算",false));
         double allInc=sum("SELECT COALESCE(SUM(amount),0) FROM records WHERE type=1");
@@ -5546,13 +6810,13 @@ public class MainActivity extends Activity {
         double totalAssets=0; for(Account a:accounts)totalAssets+=accountBalance(a);
         LinearLayout sc=new LinearLayout(this);sc.setOrientation(LinearLayout.VERTICAL);
         sc.setBackground(glassDark(32).asCard().asNoFrost());sc.setPadding(dp(24),dp(22),dp(24),dp(22));sc.setElevation(0);
-        sc.addView(tv("总资产（所有账户余额相加）",13,0xFFE8EDF7,false));
-        sc.addView(tv(money(totalAssets),40,Color.WHITE,true));
+        sc.addView(tv("总资产（所有账户余额相加）",13,lightSummary()?SUB:0xFFE8EDF7,false));
+        sc.addView(tv(money(totalAssets),40,lightSummary()?INK:Color.WHITE,true));
         LinearLayout row=new LinearLayout(this);row.setPadding(0,dp(14),0,0);
         miniStat(row,"累计收入",money(allInc),0xFF30D158);
-        miniStat(row,"累计支出",money(allExp),0xFFFFD60A);
+        miniStat(row,"累计支出",money(allExp),lightSummary()?0xFFFF3B30:0xFFFFD60A);
         sc.addView(row);
-        TextView editHint=tv("👇 点下面任意账户，就能改名称和余额",12,0xFFD8DEEB,false);
+        TextView editHint=tv("👇 点下面任意账户，就能改名称和余额",12,lightSummary()?SUB:0xFFD8DEEB,false);
         editHint.setPadding(0,dp(12),0,0);sc.addView(editHint);
         // v16.90 (owner: 顶上那个板块没抖动): the top 总资产 dark
         // card wobbles in account edit mode like every other
@@ -5585,11 +6849,18 @@ public class MainActivity extends Activity {
             double bal=acc.initial+inc-exp;
             LinearLayout r=new LinearLayout(this);r.setGravity(Gravity.CENTER_VERTICAL);
             r.setPadding(dp(10),dp(10),dp(10),dp(10));r.setBackground(glassSoft(26).asCard());
-            View ic=iconView(acc.icon.isEmpty()?"👛":acc.icon,21); // left icon: no border/frame/background
+            View ic=iconView(acc.icon.isEmpty()?"__line_wallet__":acc.icon,21); // left icon: no border/frame/background
             r.addView(ic,lp(dp(44),dp(44)));
-            LinearLayout mid=new LinearLayout(this);mid.setOrientation(LinearLayout.VERTICAL);mid.setPadding(dp(12),0,dp(8),0);
+            LinearLayout mid=new LinearLayout(this);mid.setOrientation(LinearLayout.VERTICAL);mid.setPadding(dp(12),0,dp(8),0);mid.setMinimumWidth(0);
             mid.addView(tv(acc.name,15,INK,true));
-            TextView subTv=tv("本月 +"+money(mi)+" / -"+money(me),12,SUB,false);subTv.setSingleLine(true);mid.addView(subTv);
+            TextView subTv=tv("本月 +"+money(mi)+" / -"+money(me),12,SUB,false);subTv.setSingleLine(true);
+            // v17.00: long amounts (e.g. -¥1,072.70) were clipped by
+            // the balance column - auto-shrink 12->8sp to fit whole.
+            subTv.setAutoSizeTextTypeUniformWithConfiguration(7,12,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+            subTv.setEllipsize(null);subTv.setHorizontallyScrolling(false);
+            // v17.09: autosize only shrinks when width is constrained -
+            // wrap_content measured full text and got clipped by balance.
+            mid.addView(subTv,lp(-1,-2));
             r.addView(mid,lpw(1));
             LinearLayout right=new LinearLayout(this);right.setOrientation(LinearLayout.VERTICAL);right.setGravity(Gravity.END);
             TextView balTv=tv(money(bal),16,bal>=0?INK:RED,true);balTv.setGravity(Gravity.END);right.addView(balTv);
@@ -5607,7 +6878,7 @@ public class MainActivity extends Activity {
                 editAccountDialog(acc);});
             r.setOnLongClickListener(v->{
                 themeDragDownRawY=themeDragLastRawY;
-                startThemeDrag(v,true);
+                startThemeDrag((View)v.getParent(),true);
                 return true;});
             // Same touch model as the colour capsules: idle press
             // shrink + click/long-click/scroll stay alive; in edit
@@ -5622,7 +6893,7 @@ public class MainActivity extends Activity {
                 if(themeEditMode){
                     switch(e.getActionMasked()){
                         case MotionEvent.ACTION_DOWN:
-                            themeDragCandidate=view;
+                            themeDragCandidate=(View)view.getParent(); // v17.02 drag unit is wrap
                             themeDragDownRawY=e.getRawY();
                             themeDragLastRawY=e.getRawY();
                             accDown[0]=e.getRawX();accDown[1]=e.getRawY();
@@ -5633,16 +6904,16 @@ public class MainActivity extends Activity {
                             return true;
                         case MotionEvent.ACTION_MOVE:
                             themeDragLastRawY=e.getRawY();
-                            if(themeDragCandidate==view&&!themeDragging
+                            if(themeDragCandidate==view.getParent()&&!themeDragging
                                &&Math.abs(e.getRawY()-themeDragDownRawY)>dp(4))
-                                startThemeDrag(view,true);
-                            if(themeDragging&&themeDragView==view)
+                                startThemeDrag((View)view.getParent(),true);
+                            if(themeDragging&&themeDragView==view.getParent())
                                 updateThemeDragPosition();
                             return true;
                         case MotionEvent.ACTION_UP:
                         case MotionEvent.ACTION_CANCEL:{
                             boolean wasDragging=themeDragging
-                                &&themeDragView==view;
+                                &&themeDragView==view.getParent();
                             if(wasDragging)
                                 endThemeDrag(e.getActionMasked()
                                     ==MotionEvent.ACTION_CANCEL);
@@ -5679,12 +6950,12 @@ public class MainActivity extends Activity {
                         return false;
                     case MotionEvent.ACTION_MOVE:
                         themeDragLastRawY=e.getRawY();
-                        if(themeDragging&&themeDragView==view){
+                        if(themeDragging&&themeDragView==view.getParent()){
                             updateThemeDragPosition();return true;}
                         return false;
                     case MotionEvent.ACTION_UP:
                     case MotionEvent.ACTION_CANCEL:
-                        if(themeDragging&&themeDragView==view){
+                        if(themeDragging&&themeDragView==view.getParent()){
                             endThemeDrag(e.getActionMasked()==MotionEvent.ACTION_CANCEL);
                             return true;}
                         view.animate().cancel();
@@ -5697,19 +6968,38 @@ public class MainActivity extends Activity {
                         return false;
                 }
                 return false;});
-            LinearLayout.LayoutParams rp=lp(-1,-2);rp.bottomMargin=dp(9);accList.addView(r,rp);
+            // v16.99 owner: 账户长按也能进入删除模式 - wrap like
+            // record rows so a deep-red × badge sits on the corner;
+            // drag/jiggle act on the wrap, tap × confirms delete,
+            // blank/capsule tap exits (existing edit-mode rules).
+            FrameLayout wrap=new FrameLayout(this);
+            wrap.setClipChildren(false);wrap.setClipToPadding(false);
+            wrap.setTag(acc);
+            LinearLayout.LayoutParams rIn=lp(-1,-2);
+            rIn.topMargin=dp(7);rIn.leftMargin=dp(3);rIn.rightMargin=dp(4);
+            wrap.addView(r,rIn);
+            TextView badge=tv("×",15,Color.WHITE,true);
+            badge.setGravity(Gravity.CENTER);badge.setIncludeFontPadding(false);
+            badge.setPadding(0,0,0,dp(2));
+            badge.setBackground(glassTintDeep(0xFFC40000,60));
+            badge.setElevation(0);badge.setContentDescription("删除这个账户");
+            badge.setVisibility(View.GONE);
+            badge.setOnClickListener(v->confirmDeleteAccount(acc));
+            wrap.addView(badge,new FrameLayout.LayoutParams(dp(26),dp(26),Gravity.TOP|Gravity.END));
+            accountBadges.add(badge);
+            LinearLayout.LayoutParams rp=lp(-1,-2);rp.bottomMargin=dp(2);accList.addView(wrap,rp);
         }
         Button addAcc=new Button(this);addAcc.setText("＋ 新增账户");addAcc.setTextSize(15);
         addAcc.setTextColor(capTextColor(CAP_ADDACC));addAcc.setTypeface(Typeface.DEFAULT_BOLD);
-        addAcc.setBackground(capTint(CAP_ADDACC,17));addAcc.setElevation(0);
-        addAcc.setPadding(0,0,0,0);addAcc.setMinHeight(0);addAcc.setMinimumHeight(0);
+        addAcc.setBackground(capTint(CAP_ADDACC,20)); // v17.34 same capsule arc as chipsaddAcc.setElevation(0);
+        addAcc.setIncludeFontPadding(false);addAcc.setPadding(0,0,dp(capReserveR()),dp(capReserveB())); // v17.34addAcc.setMinHeight(0);addAcc.setMinimumHeight(0);
         addAcc.setMinWidth(0);addAcc.setMinimumWidth(0);
         addAcc.setOnClickListener(v->{if(themeEditMode){exitThemeEdit();return;}editAccountDialog(null);});pressAnim(addAcc);
         // Smaller again (owner 2026-12-26: 新增账户再小一点):
         // 128dp -> 112dp wide, 36dp -> 34dp tall, just a snug margin
         // around the 15sp label (font size unchanged).
         LinearLayout.LayoutParams aap=lp(dp(112),dp(34));aap.topMargin=dp(4);aap.gravity=Gravity.CENTER_HORIZONTAL;ac.addView(addAcc,aap); assetJiggleViews.add(addAcc);
-        TextView accTip=tv("现金、微信、支付宝、银行卡、校园卡都能点进去改余额；长按账户可拖动排序，点空白处或账户本身完成。",12,SUB,false);
+        TextView accTip=tv("现金、微信、支付宝、银行卡、校园卡都能点进去改余额；长按账户可拖动排序或点小叉删除，点空白处或账户本身完成。",12,SUB,false);
         accTip.setPadding(dp(4),dp(10),dp(4),0);ac.addView(accTip);
         addCard(page,ac,0);
         // Blank-area tap exits account edit mode (owner: 点击空白处
@@ -5749,7 +7039,7 @@ public class MainActivity extends Activity {
         page.addView(themeRow,trp);
         // Footer credit line (owner 2026-12-26): app version + developer,
         // small centred grey text at the very bottom of the assets page.
-        TextView credit=tv("淳记账 v16.95 · 开发者：张子淳",11,SUB,false);
+        TextView credit=tv("淳记账 v17.48 · 开发者：张子淳",11,SUB,false);
         credit.setGravity(Gravity.CENTER);credit.setPadding(0,dp(18),0,0);page.addView(credit);
     }
     // Statistics calendar heatmap
@@ -6157,7 +7447,7 @@ public class MainActivity extends Activity {
         final Runnable[] paintAccChips=new Runnable[1];
         paintAccChips[0]=()->{
             accChipRow.removeAllViews();
-            View all=chipView(type==1?"💰":"💸",
+            View all=chipView(type==1?"__line_star__":"__line_money__",
                 (type==1?"全部收入 ":"全部支出 ")+money(total),selAcc[0]==null);
             all.setOnClickListener(v->{hapticTick();selAcc[0]=null;paintAccChips[0].run();});
             accChipRow.addView(all);
@@ -6441,7 +7731,7 @@ public class MainActivity extends Activity {
         View dot=new View(this);dot.setBackground(glassTint(color,60));
         LinearLayout.LayoutParams dotP=lp(dp(14),dp(14));dotP.rightMargin=dp(8);
         titleRow.addView(dot,dotP);
-        titleRow.addView(iconView(type==1?"💰":"💸",20,true),lp(dp(34),dp(34)));
+        titleRow.addView(iconView(type==1?"__line_star__":"__line_money__",20,true),lp(dp(34),dp(34)));
         TextView title=tv("今日"+(type==1?"收入":"支出")+"详情",18,INK,true);
         title.setPadding(dp(8),0,0,0);titleRow.addView(title,lpw(1));
         box.addView(titleRow);
@@ -6829,7 +8119,8 @@ public class MainActivity extends Activity {
         LinearLayout page=pages[2];
         page.addView(header("查询","追溯任意时间的每一笔",false));
         EditText search=new EditText(this);search.setHint("🔎 搜索备注、分类、金额或账户");
-        search.setTextSize(15);search.setBackground(glass(20).asCard());search.setElevation(0);search.setPadding(dp(16),dp(13),dp(16),dp(13));
+        search.setTextSize(15);if(darkTheme())search.setHintTextColor(0xFFFFFFFF); // v17.44 night+pixel search hint white on dark tile
+        search.setBackground(glass(20).asCard());search.setElevation(0);search.setPadding(dp(16),dp(13),dp(16),dp(13));
         search.setSingleLine(true);
         search.addTextChangedListener(new TextWatcher(){
             public void beforeTextChanged(CharSequence s,int a,int b,int c){}
@@ -6839,7 +8130,19 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams sp=lp(-1,-2);sp.topMargin=dp(18);page.addView(search,sp);
         // type segmented
         qTypeBox=new LinearLayout(this);qTypeBox.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout.LayoutParams tp=lp(-1,-2);tp.topMargin=dp(12);page.addView(qTypeBox,tp);
+        // v17.21: page clips children to their bounds, so the
+        // enlarged drag pill was cut flat at the segment box edge
+        // (放大效果没出来). Expand qTypeBox bounds with padding and
+        // cancel it with negative margins - layout/visual position
+        // unchanged, but the pill can overflow ~16dp each side.
+        // translationZ lifts it over search/chips while overflowing.
+        qTypeBox.setPadding(dp(26),dp(26),dp(26),dp(26));
+        qTypeBox.setClipChildren(false);qTypeBox.setClipToPadding(false);
+        qTypeBox.setTranslationZ(dp(12));
+        LinearLayout.LayoutParams tp=lp(-1,-2);
+        tp.topMargin=dp(12)-dp(26);tp.bottomMargin=-dp(26);
+        tp.leftMargin=-dp(26);tp.rightMargin=-dp(26);
+        page.addView(qTypeBox,tp);
         paintTypeSeg();
         // quick range chips
         LinearLayout rangeBox=new LinearLayout(this);
@@ -6868,8 +8171,8 @@ public class MainActivity extends Activity {
     }
     TextView chip(String s,boolean sel){
         TextView t=tv(s,13,sel?capTextColor(CAP_CHIP):capTextColor(CAP_UNSEL),sel);t.setGravity(Gravity.CENTER);
-        t.setBackground(sel?capTint(CAP_CHIP,20):capGlass(CAP_UNSEL,20));t.setElevation(0);t.setPadding(dp(15),dp(8),dp(15),dp(8));
-        LinearLayout.LayoutParams p=lp(-2,-2);p.rightMargin=dp(8);t.setLayoutParams(p);pressAnim(t);return t;
+        t.setBackground(sel?capTint(CAP_CHIP,20):capGlass(CAP_UNSEL,20));t.setElevation(0);t.setIncludeFontPadding(false);t.setPadding(dp(6),0,dp(6),0); // v17.46 query range chips uniform size all themes
+        LinearLayout.LayoutParams p=lp(dp(76),dp(36));p.rightMargin=dp(8);t.setLayoutParams(p);pressAnim(t);return t;
     }
     // v13.7: capsule with a real leading icon - 微信/支付宝 show their
     // brand PNG (owner: 记一笔/修改记录账户胶囊只有¥没有图标), other
@@ -6879,27 +8182,30 @@ public class MainActivity extends Activity {
         LinearLayout box=new LinearLayout(this);
         box.setOrientation(LinearLayout.HORIZONTAL);box.setGravity(Gravity.CENTER);
         box.setBackground(sel?capTint(group,20):capGlass(CAP_UNSEL,20));box.setElevation(0);
-        box.setPadding(dp(13),dp(7),dp(15),dp(7));
-        LinearLayout.LayoutParams p=lp(-2,-2);p.rightMargin=dp(8);box.setLayoutParams(p);
+        box.setPadding(dp(13),0,dp(15),0);box.setMinimumWidth(dp(80)); // v17.46 same height/min-width as icon chips, all themes
+        LinearLayout.LayoutParams p=lp(-2,dp(36));p.rightMargin=dp(8);box.setLayoutParams(p);
         if(icon!=null&&!icon.isEmpty()){
             View ic=iconView(icon,13);
+            if(sel&&ic instanceof LineIconView)
+                ((LineIconView)ic).setLineColor(capTextColor(group));
             LinearLayout.LayoutParams icLp=new LinearLayout.LayoutParams(dp(20),dp(20));
             icLp.rightMargin=dp(6);icLp.gravity=Gravity.CENTER_VERTICAL;
             box.addView(ic,icLp);
         }
-        TextView t=tv(label,13,sel?capTextColor(group):capTextColor(CAP_UNSEL),sel);t.setGravity(Gravity.CENTER);
+        TextView t=tv(label,13,sel?capTextColor(group):capTextColor(CAP_UNSEL),sel);t.setGravity(Gravity.CENTER);t.setIncludeFontPadding(false);
         t.setSingleLine(true);box.addView(t);
         pressAnim(box);return box;
     }
     void paintTypeSeg(){
         qTypeBox.removeAllViews();
         int sel=qType==-1?0:(qType==0?1:2);
+        qTypeBox.setClipChildren(false);qTypeBox.setClipToPadding(false);
         qTypeBox.addView(makeSegment(new String[]{"全部","支出","收入"},sel,
             new int[]{CAP_SEL,CAP_EXPENSE,CAP_INCOME},idx->{
                 int v=idx==0?-1:(idx==1?0:1); int dir=idx>sel?1:-1;
                 qType=v; paintCatChips(); paintAccChips();
                 crossFadeContent(qResultBox,dir,()->refreshQuery());
-            }),lp(-1,-2));
+            },true),lp(-1,-2));
     }
     void paintCatChips(){
         qChipBox.removeAllViews();
@@ -6978,7 +8284,7 @@ public class MainActivity extends Activity {
                 if(qType==1&&k!=null&&k.equals("校园卡")
                         &&!incomeAccs.contains(k))continue;
                 if(k!=null&&!k.isEmpty()&&seen.add(k)){
-                    String icon="👛";
+                    String icon="__line_wallet__";
                     for(int i=0;i<ACCOUNTS.length;i++)
                         if(ACCOUNTS[i].equals(k))icon=ACCOUNT_ICONS[i];
                     accs.add(new String[]{k,k,icon});
@@ -7128,11 +8434,29 @@ public class MainActivity extends Activity {
         // user scroll moved - a main 修改记录 jank source. The glass
         // light phase inside a dialog barely changes; skip it.
         LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(dp(22),dp(22),dp(22),dp(8));
+        // v17.27: enlarged segment capsule overflows into the box
+        // padding; default clipChildren sliced it flat at the padding
+        // edge (owner screenshot). ScrollView still clips at dialog bounds.
+        box.setClipChildren(false);box.setClipToPadding(false);
         sv.addView(box);
         TextView rt=tv(editing?"修改记录":"记一笔",20,INK,true);rt.setPadding(0,0,0,dp(14));box.addView(rt);
         final Runnable[] paintRef=new Runnable[1];
-        box.addView(makeSegment(new String[]{"支出","收入"},type[0],
-            new int[]{CAP_EXPENSE,CAP_INCOME},ti->{type[0]=ti; if(paintRef[0]!=null)paintRef[0].run();}));
+        // v17.27 (owner: 记一笔支出/收入也做放大胶囊效果): same
+        // dragGlass enlarged elastic capsule as bottom bar / query
+        // segment. Wrapper bounds expanded with padding + negative
+        // margins (like qTypeBox) so the enlarged pill overflowing
+        // the segment box is not clipped flat by the dialog layout;
+        // visual position unchanged.
+        LinearLayout typeSegWrap=new LinearLayout(this);typeSegWrap.setOrientation(LinearLayout.VERTICAL);
+        typeSegWrap.setPadding(dp(26),dp(26),dp(26),dp(26));
+        typeSegWrap.setClipChildren(false);typeSegWrap.setClipToPadding(false);
+        typeSegWrap.setTranslationZ(dp(12));
+        typeSegWrap.addView(makeSegment(new String[]{"支出","收入"},type[0],
+            new int[]{CAP_EXPENSE,CAP_INCOME},ti->{type[0]=ti; if(paintRef[0]!=null)paintRef[0].run();},true),lp(-1,-2));
+        LinearLayout.LayoutParams tswp=lp(-1,-2);
+        tswp.topMargin=-dp(26);tswp.bottomMargin=-dp(26);
+        tswp.leftMargin=-dp(26);tswp.rightMargin=-dp(26);
+        box.addView(typeSegWrap,tswp);
         final EditText amt=new EditText(this);amt.setHint("0.00");amt.setTextSize(38);amt.setTextColor(INK);
         amt.setInputType(InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_FLAG_DECIMAL);
         amt.setGravity(Gravity.CENTER);amt.setBackground(null);amt.setPadding(0,dp(16),0,dp(4));
@@ -7219,7 +8543,7 @@ public class MainActivity extends Activity {
             boolean hasOther=false;
             for(Account a:incAccs)if("其他账户".equals(a.key))hasOther=true;
             if(!hasOther){
-                Account other=new Account("其他账户","其他账户","👛",0);
+                Account other=new Account("其他账户","其他账户","__line_wallet__",0);
                 accList.add(other);saveAccounts(accList);incAccs.add(other);
             }
             if(incAccs.isEmpty())incAccs.addAll(accList);
@@ -7296,6 +8620,8 @@ public class MainActivity extends Activity {
                 cell.setBackground(sel?capGlassOr(CAP_CATEGORY,cols[i],60).asSimple():capUnselCircle());
                 cell.setPadding(0,dp(4),0,dp(4));
                 View ic=iconView(icons[i],20);
+                if(sel&&ic instanceof LineIconView)
+                    ((LineIconView)ic).setLineColor(capTextColorFor(CAP_CATEGORY,cols[i]));
                 LinearLayout.LayoutParams icLp=new LinearLayout.LayoutParams(dp(28),dp(28));
                 icLp.gravity=Gravity.CENTER_HORIZONTAL;cell.addView(ic,icLp);
                 TextView lb=tv(cat,11,sel?capTextColorFor(CAP_CATEGORY,cols[i]):capUnselText(),sel);lb.setGravity(Gravity.CENTER);
@@ -7317,6 +8643,11 @@ public class MainActivity extends Activity {
                             View cellV=slotF.getChildAt(0); boolean isSel=cats[n].equals(selCat[0]);
                             cellV.setBackground(isSel?capGlassOr(CAP_CATEGORY,cols[n],60).asSimple():capUnselCircle());
                             if(cellV instanceof LinearLayout&&((LinearLayout)cellV).getChildCount()>1){
+                                View icV=((LinearLayout)cellV).getChildAt(0);
+                                if(icV instanceof LineIconView)
+                                    ((LineIconView)icV).setLineColor(isSel
+                                        ?capTextColorFor(CAP_CATEGORY,cols[n])
+                                        :lineColor(((LineIconView)icV).token));
                                 View lbV=((LinearLayout)cellV).getChildAt(1);
                                 if(lbV instanceof TextView)((TextView)lbV).setTextColor(isSel?capTextColorFor(CAP_CATEGORY,cols[n]):capUnselText());
                             }
@@ -7363,21 +8694,26 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams np=lp(-1,-2);np.topMargin=dp(12);box.addView(note,np);
         // date + time
         LinearLayout dtRow=new LinearLayout(this);
-        final Button dateBtn=new Button(this),timeBtn=new Button(this);
-        for(Button b:new Button[]{dateBtn,timeBtn}){
-            b.setTextSize(14);b.setTextColor(capColorStored[CAP_INPUT]!=0?capTextColor(CAP_INPUT):INK);b.setAllCaps(false);
-            b.setSingleLine(true);b.setGravity(Gravity.CENTER);
-            b.setElevation(0);b.setStateListAnimator(null);
-            b.setMinWidth(0);b.setMinimumWidth(0);b.setMinHeight(0);b.setMinimumHeight(0);
-            b.setPadding(dp(8),0,dp(8),0);
-            // Near-opaque light glass + complete rim: the old translucent
-            // glassSoft pill faded into the dialog at its bottom edge,
-            // looking cut off underneath (owner: 底下跟缺了一样).
+        // v16.97 简约线条日历/时钟图标 (owner: 去掉emoji)
+        final LinearLayout dateBtn=new LinearLayout(this),timeBtn=new LinearLayout(this);
+        final TextView dateTv=new TextView(this),timeTv=new TextView(this);
+        String[] dtToks={"__line_calendar__","__line_clock__"};
+        LinearLayout[] dtCaps={dateBtn,timeBtn}; TextView[] dtTvs={dateTv,timeTv};
+        for(int i=0;i<2;i++){
+            LinearLayout b=dtCaps[i];
+            b.setOrientation(LinearLayout.HORIZONTAL);b.setGravity(Gravity.CENTER);
+            b.setElevation(0);b.setPadding(dp(8),0,dp(8+capReserveR()),dp(capReserveB())); // v17.34
             b.setBackground(capGlass(CAP_INPUT,60));
+            LineIconView ic=new LineIconView(dtToks[i]);
+            b.addView(ic,new LinearLayout.LayoutParams(dp(20),dp(20)));
+            TextView t=dtTvs[i];t.setTextSize(14);
+            t.setTextColor(capColorStored[CAP_INPUT]!=0?capTextColor(CAP_INPUT):INK);
+            t.setSingleLine(true);t.setIncludeFontPadding(false);t.setPadding(dp(6),0,0,0);
+            b.addView(t,new LinearLayout.LayoutParams(-2,-2));
             pressAnim(b);}
         final Runnable dtPaint=()->{
-            dateBtn.setText("📅 "+new SimpleDateFormat("yyyy年M月d日",Locale.CHINA).format(cal.getTime()));
-            timeBtn.setText(timeSet[0]?"🕐 "+new SimpleDateFormat("HH:mm",Locale.CHINA).format(cal.getTime()):"🕐 未记录");
+            dateTv.setText(new SimpleDateFormat("yyyy年M月d日",Locale.CHINA).format(cal.getTime()));
+            timeTv.setText(timeSet[0]?new SimpleDateFormat("HH:mm",Locale.CHINA).format(cal.getTime()):"未记录");
         };
         dtPaint.run();
         dateBtn.setOnClickListener(v->showGlassDatePicker(
