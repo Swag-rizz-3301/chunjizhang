@@ -2,6 +2,13 @@
 
 [中文](#中文) | [English](#english)
 
+[![Latest release](https://img.shields.io/github/v/release/Swag-rizz-3301/chunjizhang)](https://github.com/Swag-rizz-3301/chunjizhang/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Swag-rizz-3301/chunjizhang/total)](https://github.com/Swag-rizz-3301/chunjizhang/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Platform](https://img.shields.io/badge/Platform-Android%208.0%2B-green.svg)](https://github.com/Swag-rizz-3301/chunjizhang/releases/latest)
+
+![淳记账界面预览](docs/screenshots.svg)
+
 ## 中文
 
 一款原生 Android 本地记账 App，iOS 26 式液态玻璃（Liquid Glass）全 UI。
@@ -11,6 +18,13 @@
 - 液态玻璃材质、iOS 式弹簧动画、长按抖动编辑与拖拽排序、滚轮咔嚓声+触感
 - 23 套界面主题（含夜晚深蓝、加州落日、像素游戏、卡通贴纸），底部导航/分段胶囊可按住拖拽滑动，弹力放大胶囊实时变色
 - 包名 `com.justin.jizhang`，minSdk 26，targetSdk 34，单文件 Java 实现（无 Gradle，`javac + d8 + aapt2` 手工构建）
+
+### 下载
+
+- **最新版 APK（v17.48）**：[jizhang-v1748.apk](https://github.com/Swag-rizz-3301/chunjizhang/releases/download/v17.48/jizhang-v1748.apk)
+- 全部版本：[Releases](https://github.com/Swag-rizz-3301/chunjizhang/releases)
+
+覆盖安装可保留本地数据，不要卸载重装。
 
 ### 更新日志
 
@@ -43,6 +57,10 @@ Swag-rizz-3301
 
 液态玻璃 AGSL 数学移植自 Kyant0/AndroidLiquidGlass（Apache License 2.0），详见 THIRD_PARTY_NOTICES.md。
 
+### 许可证
+
+本项目采用 [MIT License](LICENSE) 开源。
+
 ---
 
 ## English
@@ -54,6 +72,13 @@ A native Android bookkeeping app with a full iOS 26-style Liquid Glass UI. All d
 - Liquid Glass materials, iOS-style spring animations, long-press jiggle editing with drag-to-reorder, and picker wheels with click sounds and haptics
 - 23 interface themes (including Night Deep Blue, California Sunset, Pixel Game, and Cartoon Stickers); the bottom navigation and segmented capsules can be pressed and dragged, with an elastic enlarged capsule that changes color in real time
 - Package `com.justin.jizhang`, minSdk 26, targetSdk 34, single-file Java implementation (no Gradle — hand-built with `javac + d8 + aapt2`)
+
+### Download
+
+- **Latest APK (v17.48)**: [jizhang-v1748.apk](https://github.com/Swag-rizz-3301/chunjizhang/releases/download/v17.48/jizhang-v1748.apk)
+- All versions: [Releases](https://github.com/Swag-rizz-3301/chunjizhang/releases)
+
+Install over the existing app to keep local data — do not uninstall first.
 
 ### Changelog
 
@@ -85,3 +110,7 @@ Swag-rizz-3301
 ### Third-party credits
 
 The Liquid Glass AGSL mathematics is ported from Kyant0/AndroidLiquidGlass (Apache License 2.0). See THIRD_PARTY_NOTICES.md for details.
+
+### License
+
+This project is open-sourced under the [MIT License](LICENSE).
