@@ -30,35 +30,6 @@
 
 - 修复界面颜色主题胶囊长按进入编辑模式后拖拽卡住、拖完一个拖不了第二个：可连续拖拽排序，顺序照常保存
 
-#### v17.54（2026-12-28）
-
-- 修复查询「全部/支出/收入」、记一笔「支出/收入」滑动时另外两个标签闪一下：标签颜色全程平滑渐变，松手落位不再跳变
-
-#### v17.53（2026-12-28）
-
-- 修复底部导航、查询「全部/支出/收入」、记一笔「支出/收入」长按拖拽滑动时感觉两次震动：滑到新格子只震一次，松手不额外震动，回弹过冲不重复震
-
-#### v17.52（2026-12-28）
-
-- 上述三处拖拽触感改为单次震动
-
-#### v17.51（2026-12-28）
-
-- 彩蛋弹窗文案改为 GitHub 账号名 Swag-rizz-3301（全部主题）
-
-#### v17.50（2026-12-28）
-
-- 查询页搜索框放大镜改为简约线条图标（全部主题）
-- 资产页页脚开发者改为 GitHub 账号名 Swag-rizz-3301（全部主题）
-
-#### v17.48（2026-12-28）
-
-- 新增主题：纯净白 × 浅灰（柔化护眼）、夜晚 × 深蓝、加州落日 × 太平洋、像素游戏 × 街机霓虹、卡通贴纸 × 奶油泡泡，共 23 套
-- 底部导航、查询「全部/支出/收入」、记一笔「支出/收入」改为按住即可拖拽滑动：弹力胶囊放大超出边框、弹簧追随与惯性落位，拖拽时颜色实时渐变
-- 全套简约线条图标（分类/账户/底部导航/预算/日期时间），红包图标只留 ¥
-- 资产账户长按抖动拖拽排序、深红 × 删除；账户月收支金额自动缩放完整显示
-- 大量细节打磨：胶囊字体居中、上下间隔一致、边框不重叠、加号居中、深色主题提示字白色、日期标题单行完整显示
-
 ### 构建
 
 需要 JDK 17 与 Android SDK build-tools 34。工具链路径可用环境变量 `ANDROID_TOOLS` 指定（默认 `~/workspace/tools`，内含 `jdk17/` 与 `android-sdk/`）。
@@ -110,35 +81,6 @@ Install over the existing app to keep local data — do not uninstall first.
 #### v17.55 (2026-12-28)
 
 - Fixed theme capsules in the Interface Colors dialog getting stuck in long-press edit mode — after dragging one, a second could not be dragged. Consecutive drag-to-reorder now works and the order is still saved
-
-#### v17.54 (2026-12-28)
-
-- Fixed the other two labels flashing while dragging the Search "All / Expense / Income" and record "Expense / Income" segments: label colors now blend smoothly throughout, with no jump on release
-
-#### v17.53 (2026-12-28)
-
-- Fixed the double-vibration feel when press-dragging the bottom navigation, the Search "All / Expense / Income" segment, and the record dialog's "Expense / Income" segment: one haptic tick per cell crossed, no extra tick on release, and no repeats from spring overshoot
-
-#### v17.52 (2026-12-28)
-
-- Drag haptics on the three controls above are now a single vibration
-
-#### v17.51 (2026-12-28)
-
-- Easter-egg dialog now shows the GitHub account name Swag-rizz-3301 (all themes)
-
-#### v17.50 (2026-12-28)
-
-- Search box magnifier on the Search tab is now a minimalist line icon (all themes)
-- Developer credit in the Assets footer now shows the GitHub account name Swag-rizz-3301 (all themes)
-
-#### v17.48 (2026-12-28)
-
-- New themes: Pure White × Light Gray (softened, eye-friendly), Night × Deep Blue, California Sunset × Pacific, Pixel Game × Arcade Neon, and Cartoon Stickers × Cream Bubbles — 23 themes in total
-- Bottom navigation, the Search "All / Expense / Income" segment, and the record dialog's "Expense / Income" segment now support press-and-drag: an elastic capsule that enlarges beyond its container, follows with spring physics, lands with inertia, and blends colors in real time while dragging
-- A full set of minimalist line icons (categories / accounts / bottom navigation / budget / date & time); the red-packet icon keeps only the ¥ symbol
-- Asset accounts support long-press jiggle drag-to-reorder and deep-red × deletion; monthly income/expense amounts auto-scale so they always display in full
-- Extensive detail polish: centered capsule text, equal top/bottom spacing, non-overlapping borders, a perfectly centered ＋ button, white hint text on dark themes, and single-line date titles that never truncate
 
 ### Building
 
