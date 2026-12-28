@@ -26,6 +26,14 @@
 
 ### 更新日志
 
+#### v17.53（2026-12-28）
+
+- 修复底部导航、查询「全部/支出/收入」、记一笔「支出/收入」长按拖拽滑动时感觉两次震动：滑到新格子只震一次，松手不额外震动，回弹过冲不重复震
+
+#### v17.52（2026-12-28）
+
+- 上述三处拖拽触感改为单次震动
+
 #### v17.51（2026-12-28）
 
 - 彩蛋弹窗文案改为 GitHub 账号名 Swag-rizz-3301（全部主题）
@@ -90,6 +98,14 @@ A native Android bookkeeping app with a full iOS 26-style Liquid Glass UI. All d
 Install over the existing app to keep local data — do not uninstall first.
 
 ### Changelog
+
+#### v17.53 (2026-12-28)
+
+- Fixed the double-vibration feel when press-dragging the bottom navigation, the Search "All / Expense / Income" segment, and the record dialog's "Expense / Income" segment: one haptic tick per cell crossed, no extra tick on release, and no repeats from spring overshoot
+
+#### v17.52 (2026-12-28)
+
+- Drag haptics on the three controls above are now a single vibration
 
 #### v17.51 (2026-12-28)
 

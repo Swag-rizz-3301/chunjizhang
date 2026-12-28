@@ -319,7 +319,7 @@ public class MainActivity extends Activity {
     SQLiteDatabase db; Calendar month=Calendar.getInstance();
     FrameLayout content; LinearLayout[] pages=new LinearLayout[4]; ScrollView[] scrollers=new ScrollView[4];
     TextView[] tabTvs=new TextView[4]; View[] tabCells=new View[4]; LineIconView[] tabIcons=new LineIconView[4]; AuroraView auroraView; FrameLayout tabBar; FrameLayout tabMainBar; FrameLayout tabSearchBar; int tab=0; Button fab; View tabPill; boolean pillPlaced=false; ValueAnimator tabPillAnim;
-    boolean tabDragging=false; int tabHover=-1; float tabDownBarX=0,tabLastBarX=0,tabPrevBarX=0; long tabDownAt=0; Runnable tabLongRun;
+    boolean tabDragging=false,tabDragVibrated=false; int tabHover=-1; float tabDownBarX=0,tabLastBarX=0,tabPrevBarX=0; long tabDownAt=0; Runnable tabLongRun;
     // v17.10 elastic capsule physics: spring-follow center + velocity
     float tabPhysX=0,tabPhysV=0,tabTargetCenter=0,tabFingerVel=0; long tabLastMoveAt=0,tabPhysLastAt=0; boolean tabPhysOn=false; Runnable tabPhysRun;
     // query state
@@ -899,6 +899,10 @@ public class MainActivity extends Activity {
     // 一点点"): one more small notch down, still clearly perceptible
     // and well above v9.0's imperceptible 10ms/low-amplitude ticks.
     void hapticTick(){haptic(16,155);viewHaptic(HapticFeedbackConstants.KEYBOARD_TAP);}
+    // v17.52 (owner: 三处拖拽触感做成单次震动): bottom bar / query
+    // segment / record segment drag = ONE pulse per slot change,
+    // no second view-haptic path stacked, no extra pulse on release.
+    void hapticDragSingle(){haptic(16,155);}
     void hapticConfirm(){
         haptic(28,185);
         viewHaptic(android.os.Build.VERSION.SDK_INT>=30
@@ -2721,7 +2725,7 @@ public class MainActivity extends Activity {
     class SegState{
         SegPillView pill; TextView[] tvs; int sel; int[] colors; int[] groups; boolean placed=false; ValueAnimator anim;
         FrameLayout box; java.util.function.IntConsumer onPick; boolean dragGlass=false;
-        boolean segDragging=false,segPhysOn=false; int segHover=-1; float segPhysX=0,segPhysV=0,segTarget=0,segDownX=0; long segDownAt=0,segPhysLastAt=0; Runnable segPhysRun;
+        boolean segDragging=false,segPhysOn=false,segDragVibrated=false; int segHover=-1; float segPhysX=0,segPhysV=0,segTarget=0,segDownX=0; long segDownAt=0,segPhysLastAt=0; Runnable segPhysRun;
     }
     // v14.5: each segment slot names its capsule group （选中/支出/
     // 收入...), so every slot is separately tunable in 界面颜色.
@@ -2754,6 +2758,7 @@ public class MainActivity extends Activity {
             // first animation frame (the visible 卡顿一下).
             if(dragGlass){
                 // v17.19: press-and-drag like bottom bar, no long-press
+                t.setHapticFeedbackEnabled(false); // v17.53 no OS long-press pulse stacking
                 t.setOnTouchListener((v,e)->{segDragTouch(st,idx,e);return true;});
             }else{
             t.setOnClickListener(v->{ if(st.sel!=idx){ hapticTick(); int old=st.sel; st.sel=idx;
@@ -2796,7 +2801,7 @@ public class MainActivity extends Activity {
         case MotionEvent.ACTION_DOWN:{
             if(cell.getParent()!=null)cell.getParent().requestDisallowInterceptTouchEvent(true);
             st.segDownX=boxX;st.segDownAt=android.os.SystemClock.uptimeMillis();
-            st.segDragging=true;st.segHover=idx;
+            st.segDragging=true;st.segHover=st.sel;st.segDragVibrated=false; // v17.53 hover starts at pill's slot: pressing another slot pulsed once leaving + once arriving = felt twice
             if(st.anim!=null)st.anim.cancel();
             st.pill.animate().cancel();
             st.pill.setPivotX(st.pill.getWidth()/2f);st.pill.setPivotY(st.pill.getHeight()/2f);
@@ -2836,7 +2841,7 @@ public class MainActivity extends Activity {
                 target=segSlot(st,proj);
                 if(android.os.SystemClock.uptimeMillis()-st.segDownAt<180&&Math.abs(boxX-st.segDownX)<dp(10))target=idx;
             }
-            if(target!=st.sel){hapticTick();int old=st.sel;st.sel=target;
+            if(target!=st.sel){if(!st.segDragVibrated)hapticDragSingle();int old=st.sel;st.sel=target;
                 if(st.onPick!=null)st.onPick.accept(target);
                 slideSegment(st,old,target);}
             else slideSegment(st,st.sel,st.sel);
@@ -2880,7 +2885,7 @@ public class MainActivity extends Activity {
                 st.tvs[i].setTextColor(blendCol(SUB,capTextColor(st.groups[i]),wgt));}
             st.pill.invalidate();
             if(st.box!=null)invalidateAncestors(st.box);
-            if(slot!=st.segHover){st.segHover=slot;hapticTick();segHoverPaint(st,slot);}
+            if(slot!=st.segHover&&Math.abs(x-segCenter(st,slot))<span*0.30f){st.segHover=slot;st.segDragVibrated=true;hapticDragSingle();segHoverPaint(st,slot);} // v17.53 hysteresis: spring overshoot crossing boundary back must not pulse again
             dragHandler.postDelayed(this,16);
         }};
         dragHandler.post(st.segPhysRun);
@@ -3370,7 +3375,7 @@ public class MainActivity extends Activity {
                 "这是Swag-rizz-3301和Muse一起做的记账App")>msgAvail){
             msgSize-=0.5f;msg.setTextSize(msgSize);}
         msg.setPadding(dp(4),dp(10),dp(4),0);box.addView(msg);
-        TextView sub=tv("v17.51 · 每一笔，都算数",12,pixelTheme()?Color.WHITE:SUB,false); // v17.40 pixel easter small text white
+        TextView sub=tv("v17.53 · 每一笔，都算数",12,pixelTheme()?Color.WHITE:SUB,false); // v17.40 pixel easter small text white
         sub.setGravity(Gravity.CENTER);sub.setPadding(0,dp(14),0,0);box.addView(sub);
         GlassDialog dlg=new GlassDialog(this);
         // v16.67: body = generic liquid-glass dialog surface
@@ -4129,6 +4134,7 @@ public class MainActivity extends Activity {
             icLp.gravity=Gravity.CENTER_HORIZONTAL;cell.addView(tabIcons[i],icLp);
             tabTvs[i]=tv(names[i],13,SUB,true); tabTvs[i].setGravity(Gravity.CENTER); tabTvs[i].setIncludeFontPadding(false);
             cell.addView(tabTvs[i],lp(-1,-2));
+            cell.setHapticFeedbackEnabled(false); // v17.53 no OS long-press pulse stacking
             cell.setOnTouchListener((v,e)->{tabDragTouch(cell,idx,e);return true;});
             tabCells[i]=cell;
             barTabs.addView(cell,lpw(1));
@@ -5084,7 +5090,7 @@ public class MainActivity extends Activity {
         switch(e.getActionMasked()){
         case MotionEvent.ACTION_DOWN:{
             tabDownBarX=tabLastBarX=tabPrevBarX=barX;tabDownAt=android.os.SystemClock.uptimeMillis();
-            tabDragging=true;tabHover=idx;
+            tabDragging=true;tabHover=tab;tabDragVibrated=false; // v17.53 hover starts at pill's tab: pressing another tab pulsed once leaving + once arriving = felt twice
             if(tabPillAnim!=null)tabPillAnim.cancel();
             tabPill.animate().cancel(); tabPill.setAlpha(1f);
             tabPill.setPivotX(tabPill.getWidth()/2f);tabPill.setPivotY(tabPill.getHeight()/2f);
@@ -5180,7 +5186,7 @@ public class MainActivity extends Activity {
                 lp.velN=Math.max(-1f,Math.min(1f,tabPhysV/Math.max(1f,dp(1400)))); lp.invalidate();}
             if(tabBar!=null){tabBar.invalidate();if(tabBar.getParent() instanceof View)((View)tabBar.getParent()).invalidate();}
             int hover=slotTab(Math.max(0,Math.min(3,Math.round((tabPhysX-dp(2))/cellW-0.5f))));
-            if(hover!=tabHover){tabHover=hover;hapticTick();tabHoverPaint(hover);}
+            if(hover!=tabHover&&Math.abs(tabPhysX-(dp(2)+(hover+0.5f)*cellW))<cellW*0.30f){tabHover=hover;tabDragVibrated=true;hapticDragSingle();tabHoverPaint(hover);} // v17.53 hysteresis vs spring overshoot re-crossing
             dragHandler.postDelayed(this,16);
         }};
         dragHandler.post(tabPhysRun);
@@ -5298,7 +5304,7 @@ public class MainActivity extends Activity {
         if(jiggleMode)exitJiggle();
         if(themeEditMode)exitThemeEdit();
         if(idx==tab){if(pageDirty[idx])buildPage(idx);scrollers[idx].smoothScrollTo(0,0);return;}
-        hapticTick();
+        if(!tabDragVibrated)hapticDragSingle(); tabDragVibrated=false;
         final int old=tab;
         final float sign=idx>old?1f:-1f;
         tab=idx; paintTabs(true);
@@ -7039,7 +7045,7 @@ public class MainActivity extends Activity {
         page.addView(themeRow,trp);
         // Footer credit line (owner 2026-12-26): app version + developer,
         // small centred grey text at the very bottom of the assets page.
-        TextView credit=tv("淳记账 v17.51 · 开发者：Swag-rizz-3301",11,SUB,false);
+        TextView credit=tv("淳记账 v17.53 · 开发者：Swag-rizz-3301",11,SUB,false);
         credit.setGravity(Gravity.CENTER);credit.setPadding(0,dp(18),0,0);page.addView(credit);
     }
     // Statistics calendar heatmap
