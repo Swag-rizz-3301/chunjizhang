@@ -19,7 +19,7 @@
 
 ### 下载
 
-- **最新版 APK（v17.50）**：[jizhang-v1750.apk](https://github.com/Swag-rizz-3301/chunjizhang/releases/download/v17.50/jizhang-v1750.apk)
+- **最新版 APK（v17.51）**：[jizhang-v1751.apk](https://github.com/Swag-rizz-3301/chunjizhang/releases/download/v17.51/jizhang-v1751.apk)
 - 全部版本：[Releases](https://github.com/Swag-rizz-3301/chunjizhang/releases)
 
 覆盖安装可保留本地数据，不要卸载重装。
@@ -84,7 +84,7 @@ A native Android bookkeeping app with a full iOS 26-style Liquid Glass UI. All d
 
 ### Download
 
-- **Latest APK (v17.50)**: [jizhang-v1750.apk](https://github.com/Swag-rizz-3301/chunjizhang/releases/download/v17.50/jizhang-v1750.apk)
+- **Latest APK (v17.51)**: [jizhang-v1751.apk](https://github.com/Swag-rizz-3301/chunjizhang/releases/download/v17.51/jizhang-v1751.apk)
 - All versions: [Releases](https://github.com/Swag-rizz-3301/chunjizhang/releases)
 
 Install over the existing app to keep local data — do not uninstall first.
