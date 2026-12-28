@@ -692,6 +692,10 @@ public class MainActivity extends Activity {
     }
     void startThemeDrag(View view){startThemeDrag(view,false);}
     void startThemeDrag(View view,boolean isAccount){
+        // v17.55: a stale drag (missed UP/CANCEL) must never block
+        // dragging the next capsule - finish it before starting.
+        if(themeDragging&&themeDragView==view)return;
+        if(themeDragging)endThemeDrag(true);
         dragIsAccount=isAccount;
         if(isAccount)themeDragScroll=scrollers[3];
         if(!(view.getParent() instanceof LinearLayout))return;
@@ -2785,8 +2789,12 @@ public class MainActivity extends Activity {
         return best;
     }
     void segHoverPaint(SegState st,int hover){
+        // v17.54 (owner: 滑动到一个地方另外两个闪一下): scale only.
+        // Label colours are owned by the physics loop, which blends
+        // them by pill distance every frame; snapping them here to
+        // full/SUB for one frame before the next physics frame
+        // re-blended them was the visible flash on the other labels.
         for(int i=0;i<st.tvs.length;i++){
-            st.tvs[i].setTextColor(i==hover?capTextColor(st.groups[i]):SUB);
             st.tvs[i].setPivotX(st.tvs[i].getWidth()/2f);
             st.tvs[i].setPivotY(st.tvs[i].getHeight()/2f);
             float sc=i==hover?1.10f:1f;
@@ -2922,6 +2930,13 @@ public class MainActivity extends Activity {
         final float fromX=st.pill.getTranslationX(), toX=t.getLeft()+dp(2);
         final int fromW=lp.width;
         final int fromColor=st.pill.color, toColor=st.colors[idx];
+        // v17.54: capture every label's current (possibly mid-drag
+        // blended) colour and blend from there - restarting from
+        // SUB/full snapped 支出/收入 for one frame (the flash), and
+        // the third label used to hold its drag blend then snap to
+        // SUB at animation end.
+        final int[] fromLabel=new int[st.tvs.length];
+        for(int i=0;i<st.tvs.length;i++)fromLabel[i]=st.tvs[i].getCurrentTextColor();
         final float fromSX=st.pill.getScaleX(), fromSY=st.pill.getScaleY(), fromRot=st.pill.getRotation(); // v17.19 settle scale; v17.40 settle tilt in-slide
         st.pill.group=st.groups[idx];
         float dist=Math.abs(toX-fromX);
@@ -2968,11 +2983,10 @@ public class MainActivity extends Activity {
             // Label colours settle in the first ~45% of travel: blending
             // over the whole slide left half-white text on light glass
             // (the 重影 look) long after the pill had arrived.
-            float cf=Math.min(1f,f*2.2f);
-            for(int i=0;i<st.tvs.length;i++){
-                if(i==idx)st.tvs[i].setTextColor(blendCol(SUB,capTextColor(st.groups[idx]),cf));
-                else if(i==old)st.tvs[i].setTextColor(blendCol(capTextColor(st.groups[old]),SUB,cf));
-            }
+            float cf=Math.max(0f,Math.min(1f,f*2.2f));
+            for(int i=0;i<st.tvs.length;i++)
+                st.tvs[i].setTextColor(blendCol(fromLabel[i],
+                    i==idx?capTextColor(st.groups[idx]):SUB,cf));
             st.pill.invalidate(); if(st.box!=null)invalidateAncestors(st.box);
         });
         slide.addListener(new AnimatorListenerAdapter(){
@@ -3375,7 +3389,7 @@ public class MainActivity extends Activity {
                 "这是Swag-rizz-3301和Muse一起做的记账App")>msgAvail){
             msgSize-=0.5f;msg.setTextSize(msgSize);}
         msg.setPadding(dp(4),dp(10),dp(4),0);box.addView(msg);
-        TextView sub=tv("v17.53 · 每一笔，都算数",12,pixelTheme()?Color.WHITE:SUB,false); // v17.40 pixel easter small text white
+        TextView sub=tv("v17.55 · 每一笔，都算数",12,pixelTheme()?Color.WHITE:SUB,false); // v17.40 pixel easter small text white
         sub.setGravity(Gravity.CENTER);sub.setPadding(0,dp(14),0,0);box.addView(sub);
         GlassDialog dlg=new GlassDialog(this);
         // v16.67: body = generic liquid-glass dialog surface
@@ -4954,7 +4968,22 @@ public class MainActivity extends Activity {
                 if(themeEditMode){
                     switch(e.getActionMasked()){
                         case MotionEvent.ACTION_DOWN:
-                            themeDragCandidate=(View)view.getParent();
+                            // v17.55 (owner: 长按进入编辑模式有时卡住拖不动):
+                            // theme row has NO wrapper (unlike account rows),
+                            // the row itself is the drag unit. Candidate was
+                            // set to view.getParent() (the list), so the MOVE
+                            // check candidate==view never passed and no drag
+                            // could start in edit mode.
+                            if(themeDragging&&themeDragView!=view)
+                                endThemeDrag(true); // clear any stale drag
+                            // Settle previous drop's landing animation so
+                            // grabbing the next capsule right away drags
+                            // cleanly instead of fighting the animator.
+                            view.animate().cancel();
+                            view.setTranslationY(0f);
+                            view.setScaleX(1f);view.setScaleY(1f);
+                            view.setZ(0f);
+                            themeDragCandidate=view;
                             themeDragDownRawY=e.getRawY();
                             themeDragLastRawY=e.getRawY();
                             if(view.getParent()!=null)
@@ -4999,12 +5028,12 @@ public class MainActivity extends Activity {
                         return false;
                     case MotionEvent.ACTION_MOVE:
                         themeDragLastRawY=e.getRawY();
-                        if(themeDragging&&themeDragView==view.getParent()){
+                        if(themeDragging&&themeDragView==view){ // v17.55 was view.getParent(): drag never moved/ended, state stuck
                             updateThemeDragPosition();return true;}
                         return false;
                     case MotionEvent.ACTION_UP:
                     case MotionEvent.ACTION_CANCEL:
-                        if(themeDragging&&themeDragView==view.getParent()){
+                        if(themeDragging&&themeDragView==view){
                             endThemeDrag(e.getActionMasked()==MotionEvent.ACTION_CANCEL);
                             return true;}
                         view.animate().cancel();
@@ -7045,7 +7074,7 @@ public class MainActivity extends Activity {
         page.addView(themeRow,trp);
         // Footer credit line (owner 2026-12-26): app version + developer,
         // small centred grey text at the very bottom of the assets page.
-        TextView credit=tv("淳记账 v17.53 · 开发者：Swag-rizz-3301",11,SUB,false);
+        TextView credit=tv("淳记账 v17.55 · 开发者：Swag-rizz-3301",11,SUB,false);
         credit.setGravity(Gravity.CENTER);credit.setPadding(0,dp(18),0,0);page.addView(credit);
     }
     // Statistics calendar heatmap

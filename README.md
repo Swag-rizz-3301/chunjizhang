@@ -26,6 +26,14 @@
 
 ### 更新日志
 
+#### v17.55（2026-12-28）
+
+- 修复界面颜色主题胶囊长按进入编辑模式后拖拽卡住、拖完一个拖不了第二个：可连续拖拽排序，顺序照常保存
+
+#### v17.54（2026-12-28）
+
+- 修复查询「全部/支出/收入」、记一笔「支出/收入」滑动时另外两个标签闪一下：标签颜色全程平滑渐变，松手落位不再跳变
+
 #### v17.53（2026-12-28）
 
 - 修复底部导航、查询「全部/支出/收入」、记一笔「支出/收入」长按拖拽滑动时感觉两次震动：滑到新格子只震一次，松手不额外震动，回弹过冲不重复震
@@ -98,6 +106,14 @@ A native Android bookkeeping app with a full iOS 26-style Liquid Glass UI. All d
 Install over the existing app to keep local data — do not uninstall first.
 
 ### Changelog
+
+#### v17.55 (2026-12-28)
+
+- Fixed theme capsules in the Interface Colors dialog getting stuck in long-press edit mode — after dragging one, a second could not be dragged. Consecutive drag-to-reorder now works and the order is still saved
+
+#### v17.54 (2026-12-28)
+
+- Fixed the other two labels flashing while dragging the Search "All / Expense / Income" and record "Expense / Income" segments: label colors now blend smoothly throughout, with no jump on release
 
 #### v17.53 (2026-12-28)
 
