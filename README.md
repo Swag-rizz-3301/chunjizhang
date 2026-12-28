@@ -26,6 +26,10 @@
 
 ### 更新日志
 
+#### v17.51（2026-12-28）
+
+- 彩蛋弹窗文案改为 GitHub 账号名 Swag-rizz-3301（全部主题）
+
 #### v17.50（2026-12-28）
 
 - 查询页搜索框放大镜改为简约线条图标（全部主题）
@@ -86,6 +90,10 @@ A native Android bookkeeping app with a full iOS 26-style Liquid Glass UI. All d
 Install over the existing app to keep local data — do not uninstall first.
 
 ### Changelog
+
+#### v17.51 (2026-12-28)
+
+- Easter-egg dialog now shows the GitHub account name Swag-rizz-3301 (all themes)
 
 #### v17.50 (2026-12-28)
 

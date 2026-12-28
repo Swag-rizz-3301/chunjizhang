@@ -3360,17 +3360,17 @@ public class MainActivity extends Activity {
         // v16.24 (owner 2026-12-26): 文案必须一行 - single line,
         // size fitted by measured text width against the dialog
         // content width so App never wraps to a second line.
-        TextView msg=tv("这是张子淳和Muse一起做的记账App",16,darkTheme()?Color.WHITE:0xFF3A3A3C,false); // v17.46 night+pixel easter sentence white
+        TextView msg=tv("这是Swag-rizz-3301和Muse一起做的记账App",16,darkTheme()?Color.WHITE:0xFF3A3A3C,false); // v17.46 night+pixel easter sentence white
         msg.setGravity(Gravity.CENTER);msg.setSingleLine(true);
         msg.setLineSpacing(0,1.4f);
         int msgAvail=Math.min(dp(320),
             getResources().getDisplayMetrics().widthPixels-dp(40))-dp(64);
         float msgSize=16f;
         while(msgSize>11f&&msg.getPaint().measureText(
-                "这是张子淳和Muse一起做的记账App")>msgAvail){
+                "这是Swag-rizz-3301和Muse一起做的记账App")>msgAvail){
             msgSize-=0.5f;msg.setTextSize(msgSize);}
         msg.setPadding(dp(4),dp(10),dp(4),0);box.addView(msg);
-        TextView sub=tv("v17.50 · 每一笔，都算数",12,pixelTheme()?Color.WHITE:SUB,false); // v17.40 pixel easter small text white
+        TextView sub=tv("v17.51 · 每一笔，都算数",12,pixelTheme()?Color.WHITE:SUB,false); // v17.40 pixel easter small text white
         sub.setGravity(Gravity.CENTER);sub.setPadding(0,dp(14),0,0);box.addView(sub);
         GlassDialog dlg=new GlassDialog(this);
         // v16.67: body = generic liquid-glass dialog surface
@@ -7039,7 +7039,7 @@ public class MainActivity extends Activity {
         page.addView(themeRow,trp);
         // Footer credit line (owner 2026-12-26): app version + developer,
         // small centred grey text at the very bottom of the assets page.
-        TextView credit=tv("淳记账 v17.50 · 开发者：Swag-rizz-3301",11,SUB,false);
+        TextView credit=tv("淳记账 v17.51 · 开发者：Swag-rizz-3301",11,SUB,false);
         credit.setGravity(Gravity.CENTER);credit.setPadding(0,dp(18),0,0);page.addView(credit);
     }
     // Statistics calendar heatmap
