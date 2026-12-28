@@ -7,8 +7,6 @@
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Android%208.0%2B-green.svg)](https://github.com/Swag-rizz-3301/chunjizhang/releases/latest)
 
-![淳记账界面预览](docs/screenshots.svg)
-
 ## 中文
 
 一款原生 Android 本地记账 App，iOS 26 式液态玻璃（Liquid Glass）全 UI。
