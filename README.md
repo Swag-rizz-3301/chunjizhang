@@ -4,7 +4,7 @@
 
 [![Latest release](https://img.shields.io/github/v/release/Swag-rizz-3301/chunjizhang)](https://github.com/Swag-rizz-3301/chunjizhang/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/Swag-rizz-3301/chunjizhang/total)](https://github.com/Swag-rizz-3301/chunjizhang/releases)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Android%208.0%2B-green.svg)](https://github.com/Swag-rizz-3301/chunjizhang/releases/latest)
 
 ![淳记账界面预览](docs/screenshots.svg)
@@ -59,7 +59,9 @@ Swag-rizz-3301
 
 ### 许可证
 
-本项目采用 [MIT License](LICENSE) 开源。
+Copyright (C) 2026 Swag-rizz-3301
+
+本项目采用 [GNU General Public License v3.0 or later](LICENSE)（GPL-3.0-or-later）开源。你可以使用、修改和分发本项目，但分发修改版或衍生作品时，必须以相同许可证公开源代码。
 
 ---
 
@@ -113,4 +115,6 @@ The Liquid Glass AGSL mathematics is ported from Kyant0/AndroidLiquidGlass (Apac
 
 ### License
 
-This project is open-sourced under the [MIT License](LICENSE).
+Copyright (C) 2026 Swag-rizz-3301
+
+This project is open-sourced under the [GNU General Public License v3.0 or later](LICENSE) (GPL-3.0-or-later). You may use, modify, and distribute it, but if you distribute a modified or derivative work, you must make its source code available under the same license.
