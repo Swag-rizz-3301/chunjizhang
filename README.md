@@ -26,6 +26,11 @@
 
 ### 更新日志
 
+#### v17.50（2026-12-28）
+
+- 查询页搜索框放大镜改为简约线条图标（全部主题）
+- 资产页页脚开发者改为 GitHub 账号名 Swag-rizz-3301（全部主题）
+
 #### v17.48（2026-12-28）
 
 - 新增主题：纯净白 × 浅灰（柔化护眼）、夜晚 × 深蓝、加州落日 × 太平洋、像素游戏 × 街机霓虹、卡通贴纸 × 奶油泡泡，共 23 套
@@ -81,6 +86,11 @@ A native Android bookkeeping app with a full iOS 26-style Liquid Glass UI. All d
 Install over the existing app to keep local data — do not uninstall first.
 
 ### Changelog
+
+#### v17.50 (2026-12-28)
+
+- Search box magnifier on the Search tab is now a minimalist line icon (all themes)
+- Developer credit in the Assets footer now shows the GitHub account name Swag-rizz-3301 (all themes)
 
 #### v17.48 (2026-12-28)
 

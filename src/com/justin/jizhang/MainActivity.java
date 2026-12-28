@@ -2087,7 +2087,7 @@ public class MainActivity extends Activity {
                 dot(c,0.34f,0.58f);dot(c,0.50f,0.58f);dot(c,0.66f,0.58f);
                 dot(c,0.34f,0.74f);dot(c,0.50f,0.74f);break;
             case "__line_search__":
-                ci(c,0.44f,0.44f,0.30f);ln(c,0.66f,0.66f,0.88f,0.88f);c.drawArc(new RectF(X(0.26f),Y(0.26f),X(0.50f),Y(0.50f)),180,90,false,p);break;
+                ci(c,0.44f,0.44f,0.30f);ln(c,0.66f,0.66f,0.88f,0.88f);break; // v17.49 owner: 放大镜简约线条 - circle + handle only
             default:ci(c,0.50f,0.50f,0.34f);break;
             }
         }
@@ -3370,7 +3370,7 @@ public class MainActivity extends Activity {
                 "这是张子淳和Muse一起做的记账App")>msgAvail){
             msgSize-=0.5f;msg.setTextSize(msgSize);}
         msg.setPadding(dp(4),dp(10),dp(4),0);box.addView(msg);
-        TextView sub=tv("v17.48 · 每一笔，都算数",12,pixelTheme()?Color.WHITE:SUB,false); // v17.40 pixel easter small text white
+        TextView sub=tv("v17.50 · 每一笔，都算数",12,pixelTheme()?Color.WHITE:SUB,false); // v17.40 pixel easter small text white
         sub.setGravity(Gravity.CENTER);sub.setPadding(0,dp(14),0,0);box.addView(sub);
         GlassDialog dlg=new GlassDialog(this);
         // v16.67: body = generic liquid-glass dialog surface
@@ -7039,7 +7039,7 @@ public class MainActivity extends Activity {
         page.addView(themeRow,trp);
         // Footer credit line (owner 2026-12-26): app version + developer,
         // small centred grey text at the very bottom of the assets page.
-        TextView credit=tv("淳记账 v17.48 · 开发者：张子淳",11,SUB,false);
+        TextView credit=tv("淳记账 v17.50 · 开发者：Swag-rizz-3301",11,SUB,false);
         credit.setGravity(Gravity.CENTER);credit.setPadding(0,dp(18),0,0);page.addView(credit);
     }
     // Statistics calendar heatmap
@@ -8118,16 +8118,22 @@ public class MainActivity extends Activity {
     void buildQueryPage(){
         LinearLayout page=pages[2];
         page.addView(header("查询","追溯任意时间的每一笔",false));
-        EditText search=new EditText(this);search.setHint("🔎 搜索备注、分类、金额或账户");
+        EditText search=new EditText(this);search.setHint("搜索备注、分类、金额或账户");
         search.setTextSize(15);if(darkTheme())search.setHintTextColor(0xFFFFFFFF); // v17.44 night+pixel search hint white on dark tile
-        search.setBackground(glass(20).asCard());search.setElevation(0);search.setPadding(dp(16),dp(13),dp(16),dp(13));
+        search.setBackground(glass(20).asCard());search.setElevation(0);search.setPadding(dp(44),dp(13),dp(16),dp(13)); // v17.49 room for line magnifier, all themes
         search.setSingleLine(true);
         search.addTextChangedListener(new TextWatcher(){
             public void beforeTextChanged(CharSequence s,int a,int b,int c){}
             public void onTextChanged(CharSequence s,int a,int b,int c){qText=s.toString().trim();refreshQuery();}
             public void afterTextChanged(Editable s){}
         });
-        LinearLayout.LayoutParams sp=lp(-1,-2);sp.topMargin=dp(18);page.addView(search,sp);
+        FrameLayout searchWrap=new FrameLayout(this);
+        searchWrap.addView(search,new FrameLayout.LayoutParams(-1,-2));
+        LineIconView searchIcon=new LineIconView("__line_search__");
+        searchIcon.setLineColor(darkTheme()?0xFFFFFFFF:SUB);searchIcon.setClickable(false);
+        FrameLayout.LayoutParams ip=new FrameLayout.LayoutParams(dp(20),dp(20));
+        ip.leftMargin=dp(16);ip.gravity=Gravity.CENTER_VERTICAL;searchWrap.addView(searchIcon,ip);
+        LinearLayout.LayoutParams sp=lp(-1,-2);sp.topMargin=dp(18);page.addView(searchWrap,sp);
         // type segmented
         qTypeBox=new LinearLayout(this);qTypeBox.setOrientation(LinearLayout.VERTICAL);
         // v17.21: page clips children to their bounds, so the
