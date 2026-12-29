@@ -2612,7 +2612,7 @@ public class MainActivity extends Activity {
                     pixelTheme()?mixC(capColor(CAP_TAB),0xFF0B241C,0.45f):(darkTheme()?mixC(capColor(CAP_TAB),0xFF10141F,0.55f):mixC(capColor(CAP_TAB),0xFFFFFFFF,0.82f)),
                     pixelTheme()?0xFF142E28:(darkTheme()?0xFF232B3D:0xFFFFFFFF),(pixelTheme()?0.97f:0.88f)*of*(1f-0.42f*lift),
                     pixelTheme()?0xFF16213F:tintC(0.93f),pixelTheme()?0xFF101A3A:tintC(0.84f),
-                    pixelTheme()?0xFF2456A6:accent(),pixelTheme()?0xFF5B3FA8:clash(),dp(1));}
+                    pixelTheme()?0xFF2456A6:accent(),pixelTheme()?0xFF5B3FA8:clash(),dp(1),lift);}
                 catch(Throwable t){liquid=false;}
                 p.setColor(0xFFFFFFFF);p.setShader(null);
             }
@@ -2757,12 +2757,12 @@ public class MainActivity extends Activity {
                     mixC(0xFF000000|rgb2,0xFFFFFFFF,0.08f),0xFF000000|rgb2,
                     blendCol(0xFF000000|rgb2,0xFF000000,0.18f),
                     capsuleOpacityFor(group)*(1f-0.42f*lift),
-                    tintC(0.93f),tintC(0.84f),accent(),clash(),dp(1))
+                    tintC(0.93f),tintC(0.84f),accent(),clash(),dp(1),lift)
                     :LiquidGlass.drawSurfaceXY(c,p,rf,radX,radY,
                     mixC(0xFF000000|rgb2,0xFFFFFFFF,0.08f),0xFF000000|rgb2,
                     blendCol(0xFF000000|rgb2,0xFF000000,0.18f),
                     capsuleOpacityFor(group)*(1f-0.42f*lift),
-                    tintC(0.93f),tintC(0.84f),accent(),clash(),dp(1));}
+                    tintC(0.93f),tintC(0.84f),accent(),clash(),dp(1),lift);}
                 catch(Throwable t){liquid=false;}
                 p.setColor(0xFFFFFFFF);p.setShader(null);
             }
@@ -3515,7 +3515,7 @@ public class MainActivity extends Activity {
                 "这是Swag-rizz-3301和Muse一起做的记账App")>msgAvail){
             msgSize-=0.5f;msg.setTextSize(msgSize);}
         msg.setPadding(dp(4),dp(10),dp(4),0);box.addView(msg);
-        TextView sub=tv("v17.104 · 每一笔，都算数",12,pixelTheme()?Color.WHITE:SUB,false); // v17.40 pixel easter small text white
+        TextView sub=tv("v17.106 · 每一笔，都算数",12,pixelTheme()?Color.WHITE:SUB,false); // v17.40 pixel easter small text white
         sub.setGravity(Gravity.CENTER);sub.setPadding(0,dp(14),0,0);box.addView(sub);
         GlassDialog dlg=new GlassDialog(this);
         // v16.67: body = generic liquid-glass dialog surface
@@ -4613,6 +4613,20 @@ public class MainActivity extends Activity {
     }
 
     // ============================================================
+    // v17.106: re-checked against upstream Kyant0/AndroidLiquidGlass
+    // (Backdrop, default branch kmp, commit 28df770f, 2026-12-12)
+    // and aligned to its catalog recipes: effect order
+    // vibrancy -> blur -> lens, LiquidButton blur(2dp) +
+    // lens(12dp,24dp), LiquidBottomTabs blur(8dp) +
+    // lens(24dp,24dp), chromaticAberration 1, Default highlight
+    // angle 45 / falloff 1, and press-progress InnerShadow
+    // (black 0.15, radius 8dp*progress) + Highlight alpha on
+    // the enlarged pills. The upstream Compose/KMP library and
+    // its real GraphicsLayer backdrop capture are NOT vendored:
+    // this app is Java Views with a manual javac/d8 build, and
+    // real backdrop sampling was removed in Dec 2026 after
+    // scroll flicker/lag, so the sampled content stays the
+    // analytic aurora backdrop and blur is closed-form.
     // v16.65 Liquid Glass - AGSL port of Kyant0/AndroidLiquidGlass
     // (Backdrop, https://github.com/Kyant0/AndroidLiquidGlass),
     // Copyright 2025 Kyant, Apache License 2.0. The upstream is a
@@ -4642,6 +4656,8 @@ public class MainActivity extends Activity {
         "uniform float refractionHeight;\n"+
         "uniform float refractionAmount;\n"+
         "uniform float dispersionScale;\n"+
+        "uniform float blurRadius;\n"+ // v17.106 upstream blur() stage
+        "uniform float depthEffect;\n"+ // v17.106 upstream lens depthEffect
         "uniform float splitFlag;\n"+
         "uniform float paleFlag;\n"+
         "uniform float selectedFlag;\n"+
@@ -4674,27 +4690,42 @@ public class MainActivity extends Activity {
         // Dialog backdrop in dialog coordinates: tint gradient +
         // aurora glows + a whisper of silk banding so the lens
         // bend is visible, as in the iOS reference over colour.
+                "half3 vibrancy(half3 c) {\n"+ // upstream colorControls saturation 1.5
+        "    half luma = dot(c, half3(0.213, 0.715, 0.072));\n"+
+        "    return clamp(mix(half3(luma), c, half(1.5)), half3(0.0), half3(1.0));\n"+
+        "}\n"+
         "half3 backdrop(float2 p) {\n"+
+        // v17.106: upstream effect chain is vibrancy() then
+        // blur(radius) then lens(). The sampled content here is
+        // analytic (gradient + gaussian aurora glows + silk
+        // banding), so the blur stage is evaluated in closed
+        // form instead of with a bitmap snapshot: a gaussian
+        // blur widens each glow (r^2 -> r^2 + blur^2) and scales
+        // its amplitude by r^2/(r^2+blur^2), leaves the linear
+        // gradient unchanged, and attenuates the silk banding
+        // by exp(-0.5*(k*blur)^2). Vibrancy (saturation 1.5) is
+        // applied to the source colours first, as upstream.
+        // No offscreen capture, so scrolling cannot flicker or
+        // lag the way the deleted v17.76-86 sampler did.
         "    float t = clamp((p.y + p.x * 0.35) / (1500.0 * dp1), 0.0, 1.0);\n"+
-        "    half3 col = mix(bgTop.rgb, bgBottom.rgb, half(t));\n"+
+        "    half3 col = mix(vibrancy(bgTop.rgb), vibrancy(bgBottom.rgb), half(t));\n"+
         "    float2 ga = p - float2(60.0 * dp1, 240.0 * dp1);\n"+
         "    float2 gb = p - float2(300.0 * dp1, 900.0 * dp1);\n"+
         "    float ra = 340.0 * dp1; float rb = 420.0 * dp1;\n"+
-        "    col += glowA.rgb * half(0.20 * exp(-dot(ga, ga) / (ra * ra)));\n"+
-        "    col += glowB.rgb * half(0.17 * exp(-dot(gb, gb) / (rb * rb)));\n"+
-        "    col += half3(half(0.012 * sin((p.x + p.y) * 0.045 / dp1)));\n"+
+        "    float b2 = blurRadius * blurRadius;\n"+
+        "    float ra2 = ra * ra + b2; float rb2 = rb * rb + b2;\n"+
+        "    col += vibrancy(glowA.rgb) * half(0.20 * (ra * ra / ra2) * exp(-dot(ga, ga) / ra2));\n"+
+        "    col += vibrancy(glowB.rgb) * half(0.17 * (rb * rb / rb2) * exp(-dot(gb, gb) / rb2));\n"+
+        "    float kw = 0.0636 * blurRadius / dp1;\n"+
+        "    col += half3(half(0.012 * exp(-0.5 * kw * kw) * sin((p.x + p.y) * 0.045 / dp1)));\n"+
         "    return col;\n"+
-        "}\n"+
-        "half3 vibrancy(half3 c) {\n"+ // upstream colorControls saturation 1.5
-        "    half luma = dot(c, half3(0.213, 0.715, 0.072));\n"+
-        "    return clamp(mix(half3(luma), c, half(1.5)), half3(0.0), half3(1.0));\n"+
         "}\n"+
         "half4 main(float2 coord) {\n"+
         "    float2 cc = coord - center;\n"+
         "    float sd = sdRoundedRect(cc, halfSize, radius);\n"+
-        "    float2 grad = gradSdRoundedRect(cc, halfSize, min(radius * 1.5, halfSize.y));\n"+
+        "    float2 grad = gradSdRoundedRect(cc, halfSize, min(radius * 1.5, min(halfSize.x, halfSize.y)));\n"+ // v17.106 upstream gradRadius
         "    float cLen2 = dot(cc, cc);\n"+
-        "    if (cLen2 > 1e-6) grad = normalize(grad + 0.35 * cc * inversesqrt(cLen2));\n"+
+        "    if (cLen2 > 1e-6) grad = normalize(grad + depthEffect * cc * inversesqrt(cLen2));\n"+
         "    float d = 0.0;\n"+
         "    if (-sd < refractionHeight) d = circleMap(1.0 + sd / refractionHeight) * refractionAmount;\n"+
         "    float2 delta = d * grad;\n"+
@@ -4725,7 +4756,6 @@ public class MainActivity extends Activity {
         "        col.r += purple.r * half(1.0 / 7.0); col.b += purple.b * half(1.0 / 3.0);\n"+
         "        behind = col;\n"+
         "    }\n"+
-        "    behind = vibrancy(behind);\n"+
         "    float2 uv = (cc / halfSize) * 0.5 + 0.5;\n"+
         "    half3 tint;\n"+
         "    if (splitFlag > 0.5) tint = mix(leftColor.rgb, rightColor.rgb, half(smoothstep(0.478, 0.522, uv.x)));\n"+
@@ -4747,7 +4777,11 @@ public class MainActivity extends Activity {
         // upstream DefaultHighlight: pow(abs(dot(grad, light)), falloff),
         // localised to the rim by SDF distance
         "    float rim = exp(sd / (3.0 * dp1));\n"+
-        "    float hi = pow(max(dot(grad, normalize(float2(-0.45, -0.89))), 0.0), 1.6) + 0.32 * pow(max(dot(grad, normalize(float2(0.45, 0.89))), 0.0), 3.0);\n"+
+        // v17.106 upstream HighlightStyle.Default (angle 45,
+        // falloff 1): pow(abs(dot(grad, normal)), falloff),
+        // blended under the owner's non-uniform rim direction.
+        "    float hiDef = pow(abs(dot(grad, float2(0.7071, 0.7071))), 1.0);\n"+
+        "    float hi = pow(max(dot(grad, normalize(float2(-0.45, -0.89))), 0.0), 1.6) + 0.32 * pow(max(dot(grad, normalize(float2(0.45, 0.89))), 0.0), 3.0) + 0.35 * hiDef;\n"+
         "    col += half3(1.0) * half(hi * rim * (0.38 + selectedFlag * 0.18));\n"+
         "    float band = smoothstep(0.30, 0.0, uv.y);\n"+
         "    col += half3(1.0) * half(band * band * 0.07);\n"+
@@ -4765,9 +4799,14 @@ public class MainActivity extends Activity {
                 shader.setFloatUniform("center",rf.centerX(),rf.centerY());
                 shader.setFloatUniform("halfSize",W/2f,H/2f);
                 shader.setFloatUniform("radius",rad);
-                shader.setFloatUniform("refractionHeight",H*0.46f);
-                shader.setFloatUniform("refractionAmount",-H*0.4f);
-                shader.setFloatUniform("dispersionScale",1.15f/Math.max(1f,(W/2f)*(H/2f))); // v17.71 Glisse dispersion
+                // v17.106 catalog LiquidButton recipe:
+                // vibrancy() + blur(2dp) + lens(12dp, 24dp),
+                // chromaticAberration = 1 (upstream value).
+                shader.setFloatUniform("refractionHeight",Math.min(12f*dp1,H*0.46f));
+                shader.setFloatUniform("refractionAmount",-Math.min(24f*dp1,H*0.55f));
+                shader.setFloatUniform("dispersionScale",1.0f/Math.max(1f,(W/2f)*(H/2f)));
+                shader.setFloatUniform("blurRadius",2f*dp1);
+                shader.setFloatUniform("depthEffect",0.35f);
                 shader.setFloatUniform("splitFlag",split?1f:0f);
                 shader.setFloatUniform("paleFlag",chip?1f:0f);
                 shader.setFloatUniform("selectedFlag",selected?1f:0f);
@@ -4807,8 +4846,18 @@ public class MainActivity extends Activity {
         static boolean drawSurfaceXY(Canvas c,Paint p,RectF rf,float radX,float radY,
                 int hi,int mid,int lo,float tintA,
                 int bgTop,int bgBottom,int glowA,int glowB,int dp1){
+            return drawSurfaceXY(c,p,rf,radX,radY,hi,mid,lo,tintA,
+                bgTop,bgBottom,glowA,glowB,dp1,0f);
+        }
+        // v17.106: pressProgress = catalog damped-drag press
+        // progress (our lift), drives InnerShadow + Highlight.
+        static boolean drawSurfaceXY(Canvas c,Paint p,RectF rf,float radX,float radY,
+                int hi,int mid,int lo,float tintA,
+                int bgTop,int bgBottom,int glowA,int glowB,int dp1,
+                float pressProgress){
             return LiquidSurface.draw(c,p,rf,radY,hi,mid,lo,tintA,
-                false,false,1f,bgTop,bgBottom,glowA,glowB,dp1,1f,radX);
+                false,false,1f,bgTop,bgBottom,glowA,glowB,dp1,1f,radX,
+                pressProgress);
         }
     }
 
@@ -4829,6 +4878,9 @@ public class MainActivity extends Activity {
         "uniform float refractionHeight;\n"+
         "uniform float refractionAmount;\n"+
         "uniform float dispersionScale;\n"+
+        "uniform float blurRadius;\n"+ // v17.106 upstream blur() stage
+        "uniform float depthEffect;\n"+ // v17.106 upstream lens depthEffect
+        "uniform float pressProgress;\n"+ // v17.106 catalog pill press progress
         "uniform float dp1;\n"+
         "uniform float tintA;\n"+
         "uniform float diffuseFlag;\n"+
@@ -4860,27 +4912,42 @@ public class MainActivity extends Activity {
         "    return outside + inside;\n"+
         "}\n"+
         "float circleMap(float x) { return 1.0 - sqrt(max(0.0, 1.0 - x * x)); }\n"+
+                "half3 vibrancy(half3 c) {\n"+
+        "    half luma = dot(c, half3(0.213, 0.715, 0.072));\n"+
+        "    return clamp(mix(half3(luma), c, half(1.5)), half3(0.0), half3(1.0));\n"+
+        "}\n"+
         "half3 backdrop(float2 p) {\n"+
+        // v17.106: upstream effect chain is vibrancy() then
+        // blur(radius) then lens(). The sampled content here is
+        // analytic (gradient + gaussian aurora glows + silk
+        // banding), so the blur stage is evaluated in closed
+        // form instead of with a bitmap snapshot: a gaussian
+        // blur widens each glow (r^2 -> r^2 + blur^2) and scales
+        // its amplitude by r^2/(r^2+blur^2), leaves the linear
+        // gradient unchanged, and attenuates the silk banding
+        // by exp(-0.5*(k*blur)^2). Vibrancy (saturation 1.5) is
+        // applied to the source colours first, as upstream.
+        // No offscreen capture, so scrolling cannot flicker or
+        // lag the way the deleted v17.76-86 sampler did.
         "    float t = clamp((p.y + p.x * 0.35) / (1500.0 * dp1), 0.0, 1.0);\n"+
-        "    half3 col = mix(bgTop.rgb, bgBottom.rgb, half(t));\n"+
+        "    half3 col = mix(vibrancy(bgTop.rgb), vibrancy(bgBottom.rgb), half(t));\n"+
         "    float2 ga = p - float2(60.0 * dp1, 240.0 * dp1);\n"+
         "    float2 gb = p - float2(300.0 * dp1, 900.0 * dp1);\n"+
         "    float ra = 340.0 * dp1; float rb = 420.0 * dp1;\n"+
-        "    col += glowA.rgb * half(0.26 * exp(-dot(ga, ga) / (ra * ra)));\n"+
-        "    col += glowB.rgb * half(0.22 * exp(-dot(gb, gb) / (rb * rb)));\n"+
-        "    col += half3(half(0.012 * sin((p.x + p.y) * 0.045 / dp1)));\n"+
+        "    float b2 = blurRadius * blurRadius;\n"+
+        "    float ra2 = ra * ra + b2; float rb2 = rb * rb + b2;\n"+
+        "    col += vibrancy(glowA.rgb) * half(0.26 * (ra * ra / ra2) * exp(-dot(ga, ga) / ra2));\n"+
+        "    col += vibrancy(glowB.rgb) * half(0.22 * (rb * rb / rb2) * exp(-dot(gb, gb) / rb2));\n"+
+        "    float kw = 0.0636 * blurRadius / dp1;\n"+
+        "    col += half3(half(0.012 * exp(-0.5 * kw * kw) * sin((p.x + p.y) * 0.045 / dp1)));\n"+
         "    return col;\n"+
-        "}\n"+
-        "half3 vibrancy(half3 c) {\n"+
-        "    half luma = dot(c, half3(0.213, 0.715, 0.072));\n"+
-        "    return clamp(mix(half3(luma), c, half(1.5)), half3(0.0), half3(1.0));\n"+
         "}\n"+
         "half4 main(float2 coord) {\n"+
         "    float2 cc = coord - center;\n"+
         "    float sd = sdRoundedRect(cc, halfSize, radius);\n"+
-        "    float2 grad = gradSdRoundedRect(cc, halfSize, min(radius * 1.5, halfSize.y));\n"+
+        "    float2 grad = gradSdRoundedRect(cc, halfSize, min(radius * 1.5, min(halfSize.x, halfSize.y)));\n"+ // v17.106 upstream gradRadius
         "    float cLen2 = dot(cc, cc);\n"+
-        "    if (cLen2 > 1e-6) grad = normalize(grad + 0.35 * cc * inversesqrt(cLen2));\n"+
+        "    if (cLen2 > 1e-6) grad = normalize(grad + depthEffect * cc * inversesqrt(cLen2));\n"+
         "    float d = 0.0;\n"+
         "    if (-sd < refractionHeight) d = circleMap(1.0 + sd / refractionHeight) * refractionAmount;\n"+
         "    float2 delta = d * grad;\n"+
@@ -4910,7 +4977,6 @@ public class MainActivity extends Activity {
         "        col.r += purple.r * half(1.0 / 7.0); col.b += purple.b * half(1.0 / 3.0);\n"+
         "        behind = col;\n"+
         "    }\n"+
-        "    behind = vibrancy(behind);\n"+
         "    float2 uv = (cc / halfSize) * 0.5 + 0.5;\n"+
         "    half3 tint;\n"+
         "    if (diffuseFlag > 0.5) {\n"+
@@ -4939,8 +5005,24 @@ public class MainActivity extends Activity {
         "    mixAmt -= edge * (darkFlag > 0.5 ? 0.06 : 0.22) * (0.35 + 0.65 * edgeScale);\n"+
         "    half3 col = mix(behind, tint, half(clamp(mixAmt, 0.0, 1.0)));\n"+
         "    float rim = exp(sd / ((0.85 + 0.75 * edgeScale) * dp1));\n"+
-        "    float hi = pow(max(dot(grad, normalize(float2(-0.45, -0.89))), 0.0), 1.6) + 0.32 * pow(max(dot(grad, normalize(float2(0.45, 0.89))), 0.0), 3.0);\n"+ // v17.73 non-uniform rim: left-top key + right-bottom weak bounce
-        "    col += half3(1.0) * half(hi * rim * (clearFlag > 0.5 ? 0.46 : 0.34) * (0.30 + 0.70 * edgeScale) * edgeFade);\n"+
+        "    float hiDef = pow(abs(dot(grad, float2(0.7071, 0.7071))), 1.0);\n"+ // v17.106 upstream Default highlight angle45/falloff1
+        "    float hi = pow(max(dot(grad, normalize(float2(-0.45, -0.89))), 0.0), 1.6) + 0.32 * pow(max(dot(grad, normalize(float2(0.45, 0.89))), 0.0), 3.0) + 0.35 * hiDef;\n"+ // v17.73 non-uniform rim: left-top key + right-bottom weak bounce
+        // v17.106 catalog pill: Highlight alpha = pressProgress,
+        // so the rim strengthens while pressed, rest unchanged.
+        "    col += half3(1.0) * half(hi * rim * (clearFlag > 0.5 ? 0.46 : 0.34) * (0.30 + 0.70 * edgeScale) * edgeFade * (1.0 + 0.55 * pressProgress));\n"+
+        // v17.106 upstream InnerShadow (black 0.15, offset down,
+        // radius 8dp * pressProgress in the catalog pill):
+        // analytic SDF form - inside the shape but outside the
+        // downward-shifted shape, softened by the blur radius.
+        // Press-only, so resting cards/capsules are unchanged
+        // and no second border appears at rest.
+        "    if (pressProgress > 0.001) {\n"+
+        "        float iOff = 8.0 * dp1 * pressProgress;\n"+
+        "        float iBlur = max(1.0, 8.0 * dp1 * pressProgress);\n"+
+        "        float sdShift = sdRoundedRect(cc - float2(0.0, iOff), halfSize, radius);\n"+
+        "        float inner = smoothstep(-iBlur, iBlur, sdShift) * smoothstep(0.0, -2.0 * dp1, sd);\n"+
+        "        col *= half(1.0 - 0.15 * pressProgress * inner);\n"+
+        "    }\n"+
         "    float band = smoothstep(0.30, 0.0, uv.y);\n"+
         "    col += half3(1.0) * half(band * band * (darkFlag > 0.5 ? 0.05 : 0.10) * (0.40 + 0.60 * edgeScale) * edgeFade);\n"+
         "    float caustic = smoothstep(0.72 + 0.10 * (1.0 - edgeScale), 1.0, uv.y) * edge;\n"+
@@ -4954,30 +5036,45 @@ public class MainActivity extends Activity {
                 boolean dark,float edgeFade,int bgTop,int bgBottom,
                 int glowA,int glowB,int dp1,float edgeScale){
             return draw(c,p,rf,rad,hi,mid,lo,tintA,diffuse,dark,
-                edgeFade,bgTop,bgBottom,glowA,glowB,dp1,edgeScale,rad);}
+                edgeFade,bgTop,bgBottom,glowA,glowB,dp1,edgeScale,rad,0f);}
         static boolean draw(Canvas c,Paint p,RectF rf,float rad,
                 int hi,int mid,int lo,float tintA,boolean diffuse,
                 boolean dark,float edgeFade,int bgTop,int bgBottom,
                 int glowA,int glowB,int dp1,float edgeScale,float radX){
+            return draw(c,p,rf,rad,hi,mid,lo,tintA,diffuse,dark,
+                edgeFade,bgTop,bgBottom,glowA,glowB,dp1,edgeScale,radX,0f);}
+        static boolean draw(Canvas c,Paint p,RectF rf,float rad,
+                int hi,int mid,int lo,float tintA,boolean diffuse,
+                boolean dark,float edgeFade,int bgTop,int bgBottom,
+                int glowA,int glowB,int dp1,float edgeScale,float radX,
+                float pressProgress){
             if(failed)return false;
             try{
                 if(shader==null)shader=new android.graphics.RuntimeShader(AGSL);
                 float W=rf.width(),H=rf.height();
                 if(W<=0||H<=0)return false;
-                float refrH=Math.min(H*0.46f,36f*dp1);
+                boolean clear=H<92f*dp1; // controls clear, content regular
+                // v17.106 catalog recipes: LiquidButton
+                // blur(2dp)+lens(12dp,24dp) for controls,
+                // LiquidBottomTabs blur(8dp)+lens(24dp,24dp)
+                // for larger content surfaces.
+                float refrH=Math.min((clear?12f:24f)*dp1,H*0.46f);
                 shader.setFloatUniform("center",rf.centerX(),rf.centerY());
                 shader.setFloatUniform("halfSize",W/2f,H/2f);
                 shader.setFloatUniform("radius",rad);
                 shader.setFloatUniform("refractionHeight",Math.max(1f,refrH));
-                shader.setFloatUniform("refractionAmount",-Math.min(H*0.4f,34f*dp1));
-                shader.setFloatUniform("dispersionScale",1.15f/Math.max(1f,(W/2f)*(H/2f))); // v17.71 Glisse dispersion
+                shader.setFloatUniform("refractionAmount",-Math.min(24f*dp1,H*0.55f));
+                shader.setFloatUniform("dispersionScale",1.0f/Math.max(1f,(W/2f)*(H/2f))); // upstream chromaticAberration=1
+                shader.setFloatUniform("blurRadius",(clear?2f:8f)*dp1);
+                shader.setFloatUniform("depthEffect",0.35f);
+                shader.setFloatUniform("pressProgress",Math.max(0f,Math.min(1f,pressProgress)));
                 shader.setFloatUniform("dp1",(float)dp1);
                 shader.setFloatUniform("tintA",Math.max(0f,Math.min(1f,tintA)));
                 shader.setFloatUniform("diffuseFlag",diffuse?1f:0f);
                 shader.setFloatUniform("darkFlag",dark?1f:0f);
                 shader.setFloatUniform("edgeFade",edgeFade);
                 shader.setFloatUniform("edgeScale",edgeScale);
-                shader.setFloatUniform("clearFlag",H<92f*dp1?1f:0f); // controls clear, content regular
+                shader.setFloatUniform("clearFlag",clear?1f:0f);
                 shader.setColorUniform("hiColor",0xFF000000|hi);
                 shader.setColorUniform("midColor",0xFF000000|mid);
                 shader.setColorUniform("loColor",0xFF000000|lo);
@@ -7212,7 +7309,7 @@ public class MainActivity extends Activity {
         page.addView(themeRow,trp);
         // Footer credit line (owner 2026-12-26): app version + developer,
         // small centred grey text at the very bottom of the assets page.
-        TextView credit=tv("淳记账 v17.104 · 开发者：Swag-rizz-3301",11,SUB,false);
+        TextView credit=tv("淳记账 v17.106 · 开发者：Swag-rizz-3301",11,SUB,false);
         credit.setGravity(Gravity.CENTER);
         credit.setPadding(0,dp(18),0,0);page.addView(credit);
     }
